@@ -33,7 +33,7 @@ contains
 				call c_free(cstr_ptr)
 			end if
 			cstr_ptr = c_alloc(csz)
-			n = fsz			
+			n = fsz
 		end if
 		call c_f_pointer(cstr_ptr,cstr,[csz])
 		do i=1,fsz
@@ -47,6 +47,7 @@ contains
 		character(len=*),intent(in) :: fstr
 		character(kind=c_char,len=1),dimension(:),pointer :: cstr
 		integer(int64) :: fsz,csz,i
+		cstr_ptr = c_null_ptr
 		fsz = len_trim(fstr,int64)
 		csz = fsz + 1
 		cstr_ptr = c_alloc(csz)
@@ -62,7 +63,7 @@ contains
 		character(len=*),intent(inout) :: fstr
 		character(kind=c_char,len=1),dimension(:),pointer :: cstr
 		integer(int64) :: i,fsz,csz
-		fsz = len(fstr,int64)		
+		fsz = len(fstr,int64)
 		csz = c_strlen(cstr_ptr)
 		if ( fsz < csz) then
 			write(error_unit,*)' c_string_to_f_copy fortran string too short'

@@ -8,7 +8,7 @@ module obsdatavector_mod
 	use,intrinsic :: iso_c_binding
 	use,intrinsic :: iso_fortran_env
 	use :: cxx_string_mod
-		
+
 	type :: obsdatavector_int
 		type(c_ptr) :: data_ptr = c_null_ptr
 	contains
@@ -22,7 +22,7 @@ module obsdatavector_mod
 					obsdatavector_int_get_row_cxx_str
 		procedure :: get => obsdatavector_int_get
 		procedure :: nvars => obsdatavector_int_nvars
-		procedure :: nlocs => obsdatavector_int_nlocs		
+		procedure :: nlocs => obsdatavector_int_nlocs
 	end type
 	interface
 		function obsdatavector_int_c_get_row_i(p,i) result(r) &
@@ -73,10 +73,11 @@ contains
 	function obsdatavector_int_get_row_i(this,i) result(r)
 		implicit none
 		class(obsdatavector_int),intent(in) :: this
-		integer(int64),intent(in) :: i 
+		integer(int64),intent(in) :: i
 		integer(int32),dimension(:),pointer :: r
 		type(c_ptr) :: r_ptr
 		integer(int64) :: i1,nvars
+		nullify(r)
 		nvars = obsdatavector_int_c_nvars(this%data_ptr)
 		i1 = i - 1
 		r_ptr = obsdatavector_int_c_get_row_i(this%data_ptr,i1)
@@ -87,8 +88,9 @@ contains
 		class(obsdatavector_int),intent(in) :: this
 		class(cxx_string),intent(in) :: str
 		integer(int32),dimension(:),pointer :: r
-		type(c_ptr) :: r_ptr		
+		type(c_ptr) :: r_ptr
 		integer(int64) :: nvars
+		nullify(r)
 		nvars = obsdatavector_int_c_nvars(this%data_ptr)
 		r_ptr = obsdatavector_int_c_get_row_cxx_str(this%data_ptr,str%data_ptr)
 		call c_f_pointer(r_ptr,r,[nvars])
@@ -99,8 +101,9 @@ contains
 		character(len=*),intent(in) :: fstr
 		integer(int32),dimension(:),pointer :: r
 		type(c_ptr) :: r_ptr
-		type(c_ptr) :: cstr_ptr		
+		type(c_ptr) :: cstr_ptr
 		integer(int64) :: nvars
+		nullify(r)
 		nvars = obsdatavector_int_c_nvars(this%data_ptr)
 		cstr_ptr = f_string_to_c_dup(fstr)
 		r_ptr = obsdatavector_int_c_get_row_str(this%data_ptr,cstr_ptr)
@@ -110,7 +113,7 @@ contains
 	function obsdatavector_int_get(this,i,j) result(r)
 		implicit none
 		class(obsdatavector_int),intent(in) :: this
-		integer(int64),intent(in) :: i,j 
+		integer(int64),intent(in) :: i,j
 		integer(int32) :: r
 		integer(int64) :: i1,j1
 		i1 = i - 1
