@@ -8,6 +8,7 @@
 #include "ioda/ioPool/ReaderPrepInputFiles.h"
 
 #include "ioda/distribution/Distribution.h"
+#include "ioda/ioPool/DeprecatedReaderPoolUtils.h"
 #include "ioda/ioPool/ReaderPoolFactory.h"
 #include "ioda/ioPool/ReaderPoolUtils.h"
 #include "oops/util/Logger.h"

@@ -21,6 +21,7 @@
 #include "ioda/Copying.h"
 #include "ioda/distribution/Distribution.h"
 #include "ioda/Engines/EngineUtils.h"
+#include "ioda/ioPool/DeprecatedReaderPoolUtils.h"
 #include "ioda/ioPool/ReaderPoolFactory.h"
 #include "ioda/ioPool/ReaderPoolUtils.h"
 

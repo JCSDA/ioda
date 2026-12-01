@@ -109,6 +109,8 @@ distribution/RoundRobin.h
 distribution/SelectedRanks.cc
 distribution/SelectedRanks.h
 
+ioPool/DeprecatedReaderPoolUtils.cpp
+ioPool/DeprecatedReaderPoolUtils.h
 ioPool/IoPoolBase.cpp
 ioPool/IoPoolBase.h
 ioPool/IoPoolParameters.h
