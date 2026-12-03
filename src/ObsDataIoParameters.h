@@ -75,6 +75,7 @@ class ObsDataInParameters : public oops::Parameters {
     /// options controlling obs record grouping
     oops::Parameter<ObsGroupingParameters> obsGrouping{"obsgrouping", { }, this};
 
+    // DEPRECATED(reader pools): remove with the DEPRECATED_READER_POOLS build option
     /// type of file preparation, internal (by the reader) or external (before this run)
     oops::Parameter<std::string> prepType{"file preparation type", "internal", this};
 

@@ -82,6 +82,7 @@ inline void checkObsSpaceNotChained(const eckit::LocalConfiguration & obsConf,
     }
   }
 
+  // DEPRECATED(reader pools): remove with the DEPRECATED_READER_POOLS build option
   const std::string prepKey = "io pool.file preparation.output file";
   if (obsConf.has(prepKey)) {
     throw eckit::UserError(prefix + "this obs space prepares input files for another test (" +

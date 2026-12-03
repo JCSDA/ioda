@@ -55,6 +55,7 @@ class ReaderPoolCreationParameters : public IoPoolCreationParameters {
             const std::vector<std::string> & obsVarNames,
             const std::shared_ptr<Distribution> & distribution,
             const std::vector<std::string> & obsGroupVarList,
+            // DEPRECATED(reader pools): remove with the DEPRECATED_READER_POOLS build option
             const std::string & inputFilePrepType);
     virtual ~ReaderPoolCreationParameters() {}
 
@@ -73,6 +74,7 @@ class ReaderPoolCreationParameters : public IoPoolCreationParameters {
     /// \brief list of variables used for the obs grouping function
     const std::vector<std::string> & obsGroupVarList;
 
+    // DEPRECATED(reader pools): remove with the DEPRECATED_READER_POOLS build option
     /// \brief input file preparation type
     /// \detail Allowed values are "internal" and "external". "internal" signifies that
     /// the input file preparation is done during the reader initialize step, and "external"
@@ -110,18 +112,22 @@ class ReaderPoolBase : public IoPoolBase {
   /// \brief list of variables used for the obs grouping function
   const std::vector<std::string> & obsGroupVarList() const { return obsGroupVarList_; }
 
+  // DEPRECATED(reader pools): remove with the DEPRECATED_READER_POOLS build option
   /// \brief input file prep type ("internal" or "external")
   const std::string & inputFilePrepType() const { return inputFilePrepType_; }
 
   /// \brief file name passed in from YAML configuration
   const std::string & fileName() const { return fileName_; }
 
+  // DEPRECATED(reader pools): remove with the DEPRECATED_READER_POOLS build option
   /// \brief name of pre-processed input file (which the load function uses)
   const std::string & newInputFileName() const { return newInputFileName_; }
 
+  // DEPRECATED(reader pools): remove with the DEPRECATED_READER_POOLS build option
   /// \brief name of prep info file (which the load function uses)
   const std::string & prepInfoFileName() const { return prepInfoFileName_; }
 
+  // DEPRECATED(reader pools): remove with the DEPRECATED_READER_POOLS build option
   /// \brief work directory
   const std::string & workDir() const { return configParams_.workDir; }
 
@@ -131,6 +137,7 @@ class ReaderPoolBase : public IoPoolBase {
   /// \brief number of locations in the obs source (file or generator)
   std::size_t sourceNlocs() const { return sourceNlocs_; }
 
+  // DEPRECATED(reader pools): remove with the DEPRECATED_READER_POOLS build option
   /// \brief number of locations in the obs source that fall inside the DA time window
   std::size_t sourceNlocsInsideTimeWindow() const { return sourceNlocsInsideTimeWindow_; }
 
@@ -159,6 +166,7 @@ class ReaderPoolBase : public IoPoolBase {
   /// \param srcGroup source ioda group to be saved into the output file
   virtual void load(Group & destGroup) = 0;
 
+  // DEPRECATED(reader pools): remove with the DEPRECATED_READER_POOLS build option
   /// \brief mapping that shows which source location indices go to which ranks
   const ReaderDistributionMap & distributionMap() const { return distributionMap_; }
 
@@ -178,15 +186,18 @@ class ReaderPoolBase : public IoPoolBase {
   /// \brief list of variables used for the obs grouping function
   const std::vector<std::string> & obsGroupVarList_;
 
+  // DEPRECATED(reader pools): remove with the DEPRECATED_READER_POOLS build option
   /// \brief list of variables used for the obs grouping function
   const std::string & inputFilePrepType_;
 
   /// \brief original input file name
   std::string fileName_;
 
+  // DEPRECATED(reader pools): remove with the DEPRECATED_READER_POOLS build option
   /// \brief file name for pre-processed input file
   std::string newInputFileName_;
 
+  // DEPRECATED(reader pools): remove with the DEPRECATED_READER_POOLS build option
   /// \brief file name for pre-processed prep info file
   std::string prepInfoFileName_;
 
@@ -199,6 +210,7 @@ class ReaderPoolBase : public IoPoolBase {
   /// \brief number of locations in the obs source (file or generator)
   std::size_t nrecs_;
 
+  // DEPRECATED(reader pools): remove with the DEPRECATED_READER_POOLS build option
   /// \brief number of locations in the obs source that fall inside the DA time window
   std::size_t sourceNlocsInsideTimeWindow_;
 
@@ -220,19 +232,23 @@ class ReaderPoolBase : public IoPoolBase {
   /// \brief reader engine source for printing (eg, input file name)
   std::string readerSrc_;
 
+  // DEPRECATED(reader pools): remove with the DEPRECATED_READER_POOLS build option
   /// \brief mapping that shows which source location indices go to which ranks
   /// \detail This structure is a map of size_t vectors where the index of
   /// the outer vector denotes the rank in the commAll communicator, and the
   /// entries in the inner vector denote which locations need to go to that rank.
   ReaderDistributionMap distributionMap_;
 
+  // DEPRECATED(reader pools): remove with the DEPRECATED_READER_POOLS build option
   /// @brief return prep info file suffix
   std::string prepInfoFileSuffix();
 
+  // DEPRECATED(reader pools): remove with the DEPRECATED_READER_POOLS build option
   /// \brief generate and record the file prep info file name
   /// \param fileName file name including path
   std::string setPrepInfoFileName(const std::string & fileName);
 
+  // DEPRECATED(reader pools): remove with the DEPRECATED_READER_POOLS build option
   /// \brief generate and record the new input file name associated with this rank
   /// \detail The new input file name is set to an empty string for non pool members.
   /// For pool members the new input file name is based on the work directory path

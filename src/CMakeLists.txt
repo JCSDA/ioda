@@ -109,23 +109,15 @@ distribution/RoundRobin.h
 distribution/SelectedRanks.cc
 distribution/SelectedRanks.h
 
-ioPool/DeprecatedReaderPoolUtils.cpp
-ioPool/DeprecatedReaderPoolUtils.h
 ioPool/IoPoolBase.cpp
 ioPool/IoPoolBase.h
 ioPool/IoPoolParameters.h
-ioPool/NonoverlappingReaderPool.cpp
-ioPool/NonoverlappingReaderPool.h
 ioPool/ReaderPoolBase.cpp
 ioPool/ReaderPoolBase.h
 ioPool/ReaderPoolFactory.cpp
 ioPool/ReaderPoolFactory.h
 ioPool/ReaderPoolUtils.cpp
 ioPool/ReaderPoolUtils.h
-ioPool/ReaderPrepInputFiles.cpp
-ioPool/ReaderPrepInputFiles.h
-ioPool/ReaderSinglePool.cpp
-ioPool/ReaderSinglePool.h
 ioPool/ReaderSinglePoolAllTasks.cpp
 ioPool/ReaderSinglePoolAllTasks.h
 ioPool/WriterPoolBase.cpp
@@ -186,6 +178,22 @@ core/f_c_str_mod.f90
 list( APPEND ioda_fortran_interface_includes
 obsspace_interface.f
 )
+
+# DEPRECATED(reader pools): remove with the DEPRECATED_READER_POOLS build option
+# The deprecated io pool readers register themselves with ReaderPoolFactory, so leaving
+# them out of the build is all it takes to disable them.
+if( HAVE_DEPRECATED_READER_POOLS )
+  list( APPEND ioda_src_files
+  ioPool/DeprecatedReaderPoolUtils.cpp
+  ioPool/DeprecatedReaderPoolUtils.h
+  ioPool/NonoverlappingReaderPool.cpp
+  ioPool/NonoverlappingReaderPool.h
+  ioPool/ReaderPrepInputFiles.cpp
+  ioPool/ReaderPrepInputFiles.h
+  ioPool/ReaderSinglePool.cpp
+  ioPool/ReaderSinglePool.h
+  )
+endif()
 
 include(GNUInstallDirs)
 ecbuild_add_library( TARGET ${PROJECT_NAME}

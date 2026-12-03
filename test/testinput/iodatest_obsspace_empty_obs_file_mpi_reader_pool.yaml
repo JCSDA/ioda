@@ -17,9 +17,6 @@ observations:
         obsfile: "testoutput/ospace.empty_obs_file_mpi_reader_pool.nc4"
         allow overwrite: true
     obs perturbations seed: 25
-    io pool:
-      reader name: SinglePool
-      work directory: testwork/obsspace_empty_obs_file_mpi_reader_pool
   test data:
     gnlocs: 0
     gnlocs outside time window: 0
@@ -69,9 +66,6 @@ observations:
         type: H5File
         obsfile: "testoutput/ospace.empty_obs_file_with_channels_mpi_reader_pool.nc4"
         allow overwrite: true
-    io pool:
-      reader name: SinglePool
-      work directory: testwork/obsspace_empty_obs_file_mpi_reader_pool
   test data:
     gnlocs: 0
     gnlocs outside time window: 0

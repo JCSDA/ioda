@@ -29,6 +29,7 @@ namespace eckit {
 namespace ioda {
 namespace IoPool {
 
+// DEPRECATED(reader pools): remove with the DEPRECATED_READER_POOLS build option
 class IoPoolPrepFileParameters : public oops::Parameters {
      OOPS_CONCRETE_PARAMETERS(IoPoolPrepFileParameters, oops::Parameters)
 
@@ -52,13 +53,13 @@ class IoPoolParameters : public oops::Parameters {
     /// maximum file size in megabytes
     oops::OptionalParameter<std::size_t> maxFileSize{"max file size", this};
 
-    /// Select the reader pool
-    /// Two options for now:
+    /// Select the reader pool (ObsGroup container only; the OSDF reader ignores this)
     ///    SinglePoolAllTasks is for the current reader where every MPI task joins the
     ///                       the io pool (essentially no pool)
-    ///    SinglePool is for the case of using the reader pool in a scheme where only one
-    ///               pool is used at a time (as opposed to creating multiple pools to read
-    //                in multple obs spaces in parallel)
+    /// DEPRECATED(reader pools): remove with the DEPRECATED_READER_POOLS build option
+    /// SinglePool, NonoverlappingPool and PrepInputFiles are deprecated and are
+    /// built only with -DIODA_ENABLE_DEPRECATED_READER_POOLS=ON. Use the OSDF reader
+    /// instead.
     oops::Parameter<std::string> readerPoolName{"reader name", "SinglePoolAllTasks", this};
 
     /// Select the writer pool
@@ -68,6 +69,7 @@ class IoPoolParameters : public oops::Parameters {
     //                out multple obs spaces in parallel)
     oops::Parameter<std::string> writerPoolName{"writer name", "SinglePool", this};
 
+    // DEPRECATED(reader pools): remove with the DEPRECATED_READER_POOLS build option
     /// specify a working directory, default (workDir == empty string)
     /// is to use the directory holding the input file. Note that workDir will end
     /// up holding subdirectories named after the input files and it is these subdirectories
@@ -75,6 +77,7 @@ class IoPoolParameters : public oops::Parameters {
     /// is set to true)
     oops::Parameter<std::string> workDir{"work directory", "", this};
 
+    // DEPRECATED(reader pools): remove with the DEPRECATED_READER_POOLS build option
     // For the standalone file preparation applications
     oops::OptionalParameter<IoPoolPrepFileParameters>
         prepFileParameters{"file preparation", this};

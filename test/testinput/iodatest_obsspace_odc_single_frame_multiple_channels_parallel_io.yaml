@@ -5,8 +5,8 @@ time window:
 
 observations:
 - obs space: &hirasfsr_space
-    name: "HIRASFSR"
-    use data frame container: false
+    name: "Empty ODC obs file (OSDF)"
+    use data frame container: true
     simulated variables: ['radiance']
     channels: 1, 3, 5, 6, 8, 9, 10, 12, 14, 16, 18, 20, 21, 23, 25, 27, 28, 29, 30, 31, 32, 34, 40,
               42, 45, 47, 48, 49, 50, 52, 54, 55, 57, 58, 59, 60, 61, 62, 63, 64, 67, 70, 71, 72,
@@ -45,8 +45,6 @@ observations:
         query file: ../share/test/testinput/iodatest_odb_hirasfsr.yaml
     distribution:
       name: Identity
-    io pool:
-      reader name: NonoverlappingPool
   test data: &hirasfsr_test_data
     gnlocs: 16
     gnlocs outside time window: 4
@@ -75,11 +73,3 @@ observations:
     tolerance:
       - 1.0e-7
     variables for putget test: []
-
-- obs space:
-    <<: *hirasfsr_space
-    name: "Empty ODC obs file (OSDF)"
-    distribution:
-      name: Identity
-    use data frame container: true
-  test data: *hirasfsr_test_data

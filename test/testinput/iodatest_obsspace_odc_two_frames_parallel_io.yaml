@@ -5,8 +5,8 @@ time window:
 
 observations:
 - obs space: &aod_space
-    name: "AOD"
-    use data frame container: false
+    name: "AOD (OSDF)"
+    use data frame container: true
     simulated variables: ['aerosolOpticalDepth']
     obsdatain:
       engine:
@@ -17,8 +17,6 @@ observations:
         query file: ../share/test/testinput/iodatest_odb_aod.yaml
     distribution:
       name: Identity
-    io pool:
-      reader name: NonoverlappingPool
   test data: &aod_test_data
     gnlocs: 100
     gnlocs outside time window: 0
@@ -47,11 +45,3 @@ observations:
     tolerance:
       - 1.0e-7
     variables for putget test: []
-
-- obs space:
-    <<: *aod_space
-    name: "AOD (OSDF)"
-    distribution:
-      name: Identity
-    use data frame container: true
-  test data: *aod_test_data

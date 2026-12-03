@@ -5,8 +5,8 @@ time window:
 
 observations:
 - obs space: &aircraft_space
-    name: "Aircraft"
-    use data frame container: false
+    name: "Aircraft (OSDF)"
+    use data frame container: true
     simulated variables: ['airTemperature']
     obsdatain:
       engine:
@@ -17,8 +17,6 @@ observations:
         query file: ../share/test/testinput/iodatest_odb_aircraft.yaml
     distribution:
       name: Identity
-    io pool:
-      reader name: NonoverlappingPool
   test data: &aircraft_test_data
     gnlocs: 157
     gnlocs outside time window: 43
@@ -47,11 +45,3 @@ observations:
     tolerance:
       - 1.0e-7
     variables for putget test: []
-
-- obs space:
-    <<: *aircraft_space
-    name: "Aircraft (OSDF)"
-    distribution:
-      name: Identity
-    use data frame container: true
-  test data: *aircraft_test_data

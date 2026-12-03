@@ -1,0 +1,30 @@
+# DEPRECATED(reader pools): remove with the DEPRECATED_READER_POOLS build option
+# Registered only when ioda is built without -DIODA_ENABLE_DEPRECATED_READER_POOLS=ON.
+# Asking for a deprecated io pool reader must fail with a message that points to the
+# OSDF reader first and to the build option second (see ReaderPoolFactory::getMaker).
+time window:
+  begin: "2018-04-14T21:00:00Z"
+  end: "2018-04-15T03:00:00Z"
+
+observations:
+- obs space:
+    name: "Deprecated reader pool not built"
+    use data frame container: false
+    simulated variables: ['dummy_variable']
+    obsdatain:
+      engine:
+        type: H5File
+        obsfile: "Data/testinput_tier_1/empty_obs_file.nc4"
+    io pool:
+      reader name: SinglePool
+  test data:
+    gnlocs: 0
+    gnlocs outside time window: 0
+    gnlocs rejected by qc: 0
+    nlocs from source: 0
+    nrecs: 0
+    expected group variables: []
+    expected sort variable: ""
+    expected sort order: "ascending"
+    variables for get test: []
+    variables for putget test: []

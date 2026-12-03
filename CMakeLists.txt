@@ -28,6 +28,19 @@ set( CMAKE_DIRECTORY_LABELS ${PROJECT_NAME} )
 include( ${PROJECT_NAME}_compiler_flags )
 option( ENABLE_IODA_DOC "Build IODA documentation" OFF )
 
+# DEPRECATED(reader pools): remove with the DEPRECATED_READER_POOLS build option
+# The legacy io pool readers SinglePool, NonoverlappingPool and PrepInputFiles, and the
+# ioda-buildInputFileSet.x application, are scheduled for removal. They are
+# not built by default; -DIODA_ENABLE_DEPRECATED_READER_POOLS=ON builds them again.
+ecbuild_add_option( FEATURE     DEPRECATED_READER_POOLS
+                    DEFAULT     OFF
+                    DESCRIPTION "Build the deprecated io pool readers (SinglePool, NonoverlappingPool, PrepInputFiles) and ioda-buildInputFileSet.x. Temporary fallback: use the OSDF reader instead" )
+if( HAVE_DEPRECATED_READER_POOLS )
+  ecbuild_warn( "ioda: DEPRECATED_READER_POOLS is ON. This builds io pool readers that are "
+                "scheduled for removal. Please move to the OSDF reader (which is the default)."
+                "This option is a temporary fallback, so let the ioda team know that you use it." )
+endif()
+
 ## Dependencies
 ## Note: when updating these lists, please also update ioda-import.cmake.in.
 

@@ -54,7 +54,7 @@ observations:
     variables for putget test: []
 
 - obs space:
-    name: "Missing bufr file - warning, new reader"
+    name: "Missing bufr file - warning, max pool size 2"
     use data frame container: false
     simulated variables: ['brightnessTemperature']
     observed variables: ['brightnessTemperature']
@@ -68,8 +68,6 @@ observations:
         missing file action: warn
     io pool:
       max pool size: 2
-      reader name: SinglePool
-      work directory: testwork/obsspace_missing_obs_file_warn_bufr
   test data:
     gnlocs: 0
     gnlocs outside time window: 0

@@ -135,23 +135,13 @@ list( APPEND ioda_test_input
   testinput/iodatest_obsspace_missing_obs_file_error.yaml
   testinput/iodatest_obsspace_missing_obs_file_error_bufr.yaml
   testinput/iodatest_obsspace_missing_obs_file_error_odc.yaml
-  testinput/iodatest_obsspace_missing_obs_file_error_odc_reader_pool.yaml
-  testinput/iodatest_obsspace_missing_obs_file_error_reader_pool.yaml
   testinput/iodatest_obsspace_missing_obs_file_error_def.yaml
   testinput/iodatest_obsspace_missing_obs_file_error_def_odc.yaml
-  testinput/iodatest_obsspace_missing_obs_file_error_def_odc_reader_pool.yaml
-  testinput/iodatest_obsspace_missing_obs_file_error_def_reader_pool.yaml
   testinput/iodatest_obsspace_out_dims_check.yaml
   testinput/iodatest_obsspace_grouping.yaml
   testinput/iodatest_obsspace_grouping_reader_pool.yaml
   testinput/iodatest_obsspace_index_recnum.yaml
   testinput/iodatest_obsspace_index_recnum_twfilt.yaml
-  testinput/iodatest_obsspace_index_recnum_reader_pool.yaml
-  testinput/iodatest_obsspace_index_recnum_mpi_2_reader_pool.yaml
-  testinput/iodatest_obsspace_index_recnum_mpi_4_reader_pool.yaml
-  testinput/iodatest_obsspace_index_recnum_twfilt_reader_pool.yaml
-  testinput/iodatest_obsspace_index_recnum_twfilt_mpi_2_reader_pool.yaml
-  testinput/iodatest_obsspace_index_recnum_twfilt_mpi_4_reader_pool.yaml
   testinput/iodatest_obsspace_index_recnum_multiple_input_files.yaml
   testinput/iodatest_obsspace_index_recnum_multiple_input_files_osdf.yaml
   testinput/iodatest_obsspace_index_recnum_identity_osdf.yaml
@@ -171,9 +161,7 @@ list( APPEND ioda_test_input
   testinput/iodatest_obsspace_odc.yaml
   testinput/iodatest_obsspace_extended_window.yaml
   testinput/iodatest_obsspace_odc_multiple_channels.yaml
-  testinput/iodatest_obsspace_odc_reader_pool.yaml
   testinput/iodatest_obsspace_odc_atms.yaml
-  testinput/iodatest_obsspace_odc_atms_reader_pool.yaml
   testinput/iodatest_obsspace_odc_atms_parallel_io.yaml
   testinput/iodatest_obsspace_odc_empty_obs_file.yaml
   testinput/iodatest_obsspace_odc_empty_obs_file_parallel_io.yaml
@@ -200,7 +188,6 @@ list( APPEND ioda_test_input
   testinput/iodatest_obsspace_zero_obs.yaml
   testinput/iodatest_obsspace_filter_to_zero_obs.yaml
   testinput/iodatest_obsspace_filter_to_zero_obs_osdf.yaml
-  testinput/iodatest_obsspace_zero_obs_reader_pool.yaml
   testinput/iodatest_obsspace_filter_to_zero_obs_reader_pool.yaml
   testinput/iodatest_obsspace_fill_value.yaml
   testinput/iodatest_obsspace_inclusive_lower_bound.yaml
@@ -235,14 +222,6 @@ list( APPEND ioda_test_input
   testinput/iodatest_sort.yaml
   testinput/iodatest_writer_sondes.yaml
   testinput/iodatest_writer_scatwindchosen.yaml
-  testinput/iodatest_build_amsua_n19_file_set.yaml
-  testinput/iodatest_build_sondes_file_set.yaml
-  testinput/iodatest_build_gnssro_file_set.yaml
-  testinput/iodatest_build_windborne_file_set.yaml
-  testinput/iodatest_build_amsua_n19_file_set_mpi7.yaml
-  testinput/iodatest_build_sondes_file_set_mpi7.yaml
-  testinput/iodatest_build_gnssro_file_set_mpi7.yaml
-  testinput/iodatest_build_windborne_file_set_mpi7.yaml
   testinput/iodatest_filter_obs_single_file_twfilt.yaml
   testinput/iodatest_filter_obs_multi_file_twfilt.yaml
   testinput/iodatest_filter_obs_single_file_twfilt_rtfilt.yaml
@@ -259,10 +238,6 @@ list( APPEND ioda_test_input
   testinput/iodatest_time_io_osdf_mpi1.yaml
   testinput/iodatest_time_io_osdf_mpi2.yaml
   testinput/iodatest_time_io_osdf_mpi4.yaml
-  testinput/iodatest_time_io_reader_pool.yaml
-  testinput/iodatest_time_io_reader_pool_odc.yaml
-  testinput/iodatest_time_io_reader_pool_ext_file_prep.yaml
-  testinput/iodatest_time_io_reader_pool_ext_file_prep_mpi7.yaml
   testinput/iodatest_time_io_script.yaml
   testinput/iodatest_time_io_script.py
   testinput/iodatest_time_io_multiple_input_files.yaml
@@ -297,12 +272,6 @@ list( APPEND ioda_test_input
   testinput/distribution/iodatest_distribution_masterandreplica_mpi_4.yaml
   testinput/distribution/iodatest_distribution_methods.yaml
   testinput/distribution/iodatest_distribution_timewindow.yaml
-  testinput/distribution/iodatest_distribution_build_round_robin_mpi_2.yaml
-  testinput/distribution/iodatest_distribution_build_round_robin_mpi_3.yaml
-  testinput/distribution/iodatest_distribution_build_round_robin_mpi_4.yaml
-  testinput/distribution/iodatest_distribution_masterandreplica_io_pool_mpi_2.yaml
-  testinput/distribution/iodatest_distribution_masterandreplica_io_pool_mpi_3.yaml
-  testinput/distribution/iodatest_distribution_masterandreplica_io_pool_mpi_4.yaml
 
   testinput/engines/iodatest_copy_attributes.yaml
   testinput/engines/iodatest_engine_construct_utils.yaml
@@ -327,46 +296,6 @@ list( APPEND ioda_test_input
 
   testinput/writer/iodatest_writer_saveobs.yaml
   testinput/writer/iodatest_writer_obswrite.yaml
-)
-
-# Work directories for the new reader. Make one entry per test that is using
-# the work directory. This is done so that two tests running at the same time
-# (ie, running ctest -j8) do not collide.
-#
-# TODO(SRH) Need to add a macro that will define these along with the test name
-# and corresponding yaml config file.
-list( APPEND ioda_test_work_directories
-  testwork/obsspace_empty_obs_file_mpi_reader_pool
-  testwork/obsspace_empty_obs_file_reader_pool
-  testwork/obsspace_filter_to_zero_obs_reader_pool
-  testwork/obsspace_grouping_reader_pool
-  testwork/obsspace_index_recnum_reader_pool
-  testwork/obsspace_index_recnum_mpi_2_reader_pool
-  testwork/obsspace_index_recnum_mpi_4_reader_pool
-  testwork/obsspace_index_recnum_twfilt_reader_pool
-  testwork/obsspace_index_recnum_twfilt_mpi_2_reader_pool
-  testwork/obsspace_index_recnum_twfilt_mpi_4_reader_pool
-  testwork/obsspace_missing_obs_file_error_odc_reader_pool
-  testwork/obsspace_missing_obs_file_error_reader_pool
-  testwork/obsspace_missing_obs_file_error_def_odc_reader_pool
-  testwork/obsspace_missing_obs_file_error_def_reader_pool
-  testwork/obsspace_missing_obs_file_warn
-  testwork/obsspace_missing_obs_file_warn_bufr
-  testwork/obsspace_missing_obs_file_warn_mpi
-  testwork/obsspace_missing_obs_file_warn_odc
-  testwork/obsspace_missing_obs_file_warn_odc_mpi
-  testwork/obsspace_mpi_reader_pool
-  testwork/obsspace_odc_atms_reader_pool
-  testwork/obsspace_odc_reader_pool
-  testwork/obsspace_reader_pool
-  testwork/obsspace_zero_obs_reader_pool
-  testwork/time_io_reader_pool
-  testwork/time_io_reader_pool_odc
-  testwork/build_file_set
-  testwork/build_file_set_mpi7
-  testwork/distribution_mpi_2
-  testwork/distribution_mpi_3
-  testwork/distribution_mpi_4
 )
 
 add_library(ioda_test INTERFACE)
@@ -908,55 +837,6 @@ ecbuild_add_test( TARGET  ioda_distribution_methods
                   LIBS  ioda_test
                   )
 
-###### Repeat the masterandreplica tests using the new io pool based reader #####
-ecbuild_add_test( TARGET  ioda_distribution_clean_build_file_set_files
-                  COMMAND rm
-                  ARGS    "-f"
-                    "testwork/distribution_mpi_2/obsspace_grouping_round_robin_prep_file_info.nc4"
-                    "testwork/distribution_mpi_2/obsspace_grouping_round_robin_0000.nc4"
-                    "testwork/distribution_mpi_3/obsspace_grouping_round_robin_prep_file_info.nc4"
-                    "testwork/distribution_mpi_3/obsspace_grouping_round_robin_0000.nc4"
-                    "testwork/distribution_mpi_4/obsspace_grouping_round_robin_prep_file_info.nc4"
-                    "testwork/distribution_mpi_4/obsspace_grouping_round_robin_0000.nc4" )
-
-# build file sets for obsspace_grouping, communicator target sizes 2, 3, 4
-ecbuild_add_test( TARGET  ioda_distribution_build_round_robin_mpi_2_file_set
-                  COMMAND ${CMAKE_BINARY_DIR}/bin/ioda-buildInputFileSet.x
-                  ARGS    "testinput/distribution/iodatest_distribution_build_round_robin_mpi_2.yaml"
-                  TEST_DEPENDS ioda_distribution_clean_build_file_set_files )
-
-ecbuild_add_test( TARGET  ioda_distribution_build_round_robin_mpi_3_file_set
-                  COMMAND ${CMAKE_BINARY_DIR}/bin/ioda-buildInputFileSet.x
-                  ARGS    "testinput/distribution/iodatest_distribution_build_round_robin_mpi_3.yaml"
-                  TEST_DEPENDS ioda_distribution_clean_build_file_set_files )
-
-ecbuild_add_test( TARGET  ioda_distribution_build_round_robin_mpi_4_file_set
-                  COMMAND ${CMAKE_BINARY_DIR}/bin/ioda-buildInputFileSet.x
-                  ARGS    "testinput/distribution/iodatest_distribution_build_round_robin_mpi_4.yaml"
-                  TEST_DEPENDS ioda_distribution_clean_build_file_set_files )
-
-# run distribution tests using the input file sets generated in the above tests
-ecbuild_add_test( TARGET  ioda_distribution_masterandreplica_io_pool_mpi_2
-                  MPI     2
-                  COMMAND ioda_distribution
-                  ARGS    "testinput/distribution/iodatest_distribution_masterandreplica_io_pool_mpi_2.yaml"
-                  LIBS  ioda_test
-                  TEST_DEPENDS ioda_distribution_build_round_robin_mpi_2_file_set )
-
-ecbuild_add_test( TARGET  ioda_distribution_masterandreplica_io_pool_mpi_3
-                  MPI     3
-                  COMMAND ioda_distribution
-                  ARGS    "testinput/distribution/iodatest_distribution_masterandreplica_io_pool_mpi_3.yaml"
-                  LIBS  ioda_test
-                  TEST_DEPENDS ioda_distribution_build_round_robin_mpi_3_file_set )
-
-ecbuild_add_test( TARGET  ioda_distribution_masterandreplica_io_pool_mpi_4
-                  MPI     4
-                  COMMAND ioda_distribution
-                  ARGS    "testinput/distribution/iodatest_distribution_masterandreplica_io_pool_mpi_4.yaml"
-                  LIBS  ioda_test
-                  TEST_DEPENDS ioda_distribution_build_round_robin_mpi_4_file_set )
-
 #####################################################################
 # ioda engines tests
 #####################################################################
@@ -1082,49 +962,44 @@ ecbuild_add_test( TARGET  ioda_obsspace
                   LIBS  ioda_test
                   )
 
-ecbuild_add_test( TARGET  ioda_obsspace_reader_pool
-                  COMMAND ioda_obsspace
-                  ARGS    "testinput/iodatest_obsspace_reader_pool.yaml"
-                  ENVIRONMENT IODA_TEST_CONTAINER=ObsGroup
-                  )
-
-# OSDF parity: the same yaml run again with OSDF. Output file names are tagged with "_osdf"
+# OSDF run of this yaml (the container is selected by IODA_TEST_CONTAINER, which also tags the
+# output file names with "_osdf"). Its ObsGroup companion, which uses the deprecated SinglePool
+# reader, is in deprecated_reader_pools.cmake.
 ecbuild_add_test( TARGET  ioda_obsspace_reader_pool_osdf
                   COMMAND ioda_obsspace
                   ARGS    "testinput/iodatest_obsspace_reader_pool.yaml"
                   ENVIRONMENT IODA_TEST_CONTAINER=OSDF
                   LIBS  ioda_test )
 
-# Content equality, not bitwise: the two writers differ in row order and attributes.
-ecbuild_add_test( TARGET  ioda_obsspace_reader_pool_osdf_parity_1
+# Reference comparisons of the OSDF output. These keep the OSDF output checked in the default
+# build, where the deprecated SinglePool companion run and its *_osdf_parity_* comparisons
+# (in deprecated_reader_pools.cmake) are not built.
+ecbuild_add_test( TARGET  ioda_obsspace_reader_pool_osdf_cmp_1
                   TYPE    SCRIPT
-                  COMMAND ${Python3_EXECUTABLE}
-                  ARGS    ${CMAKE_BINARY_DIR}/bin/ioda_compare_obs.py
-                          testoutput/diagout_reader_pool.nc4
-                          testoutput/diagout_reader_pool_osdf.nc4
-                  TEST_DEPENDS ioda_obsspace_reader_pool
-                               ioda_obsspace_reader_pool_osdf )
+                  COMMAND bash
+                  ARGS    ${CMAKE_BINARY_DIR}/bin/ioda_compare.sh
+                          netcdf
+                          "echo Checking OSDF obsspace output"
+                          diagout_reader_pool_osdf.nc4
+                  TEST_DEPENDS ioda_obsspace_reader_pool_osdf )
 
-# Content equality, not bitwise: the two writers differ in row order and attributes.
-ecbuild_add_test( TARGET  ioda_obsspace_reader_pool_osdf_parity_2
+ecbuild_add_test( TARGET  ioda_obsspace_reader_pool_osdf_cmp_2
                   TYPE    SCRIPT
-                  COMMAND ${Python3_EXECUTABLE}
-                  ARGS    ${CMAKE_BINARY_DIR}/bin/ioda_compare_obs.py
-                          testoutput/diagout_with_groups_reader_pool.nc4
-                          testoutput/diagout_with_groups_reader_pool_osdf.nc4
-                  TEST_DEPENDS ioda_obsspace_reader_pool
-                               ioda_obsspace_reader_pool_osdf )
+                  COMMAND bash
+                  ARGS    ${CMAKE_BINARY_DIR}/bin/ioda_compare.sh
+                          netcdf
+                          "echo Checking OSDF obsspace output with groups"
+                          diagout_with_groups_reader_pool_osdf.nc4
+                  TEST_DEPENDS ioda_obsspace_reader_pool_osdf )
 
-# Content equality, not bitwise: the two writers differ in row order and attributes.
-ecbuild_add_test( TARGET  ioda_obsspace_reader_pool_osdf_parity_3
+ecbuild_add_test( TARGET  ioda_obsspace_reader_pool_osdf_cmp_3
                   TYPE    SCRIPT
-                  COMMAND ${Python3_EXECUTABLE}
-                  ARGS    ${CMAKE_BINARY_DIR}/bin/ioda_compare_obs.py
-                          testoutput/diagout_with_groups_twfilt_reader_pool.nc4
-                          testoutput/diagout_with_groups_twfilt_reader_pool_osdf.nc4
-                  TEST_DEPENDS ioda_obsspace_reader_pool
-                               ioda_obsspace_reader_pool_osdf )
-
+                  COMMAND bash
+                  ARGS    ${CMAKE_BINARY_DIR}/bin/ioda_compare.sh
+                          netcdf
+                          "echo Checking OSDF obsspace output with groups, time window filter"
+                          diagout_with_groups_twfilt_reader_pool_osdf.nc4
+                  TEST_DEPENDS ioda_obsspace_reader_pool_osdf )
 
 if (odc_FOUND)
   ecbuild_add_test( TARGET  ioda_obsspace_extended_window
@@ -1550,50 +1425,39 @@ ecbuild_add_test( TARGET  ioda_obsspace_empty_obs_file_mpi
                   LIBS  ioda_test
                   )
 
-ecbuild_add_test( TARGET  ioda_obsspace_empty_obs_file_reader_pool
-                  COMMAND ioda_obsspace
-                  ARGS    "testinput/iodatest_obsspace_empty_obs_file_reader_pool.yaml"
-                  LIBS  ioda_test
-                  ENVIRONMENT IODA_TEST_CONTAINER=ObsGroup
-                  )
-
-# OSDF parity: the same yaml run again with OSDF. Output file names are tagged with "_osdf"
+# OSDF run of this yaml (the container is selected by IODA_TEST_CONTAINER, which also tags the
+# output file names with "_osdf"). Its ObsGroup companion, which uses the deprecated SinglePool
+# reader, is in deprecated_reader_pools.cmake.
 ecbuild_add_test( TARGET  ioda_obsspace_empty_obs_file_reader_pool_osdf
                   COMMAND ioda_obsspace
                   ARGS    "testinput/iodatest_obsspace_empty_obs_file_reader_pool.yaml"
                   ENVIRONMENT IODA_TEST_CONTAINER=OSDF
                   LIBS  ioda_test )
 
-# Content equality, not bitwise: the two writers differ in row order and attributes.
-ecbuild_add_test( TARGET  ioda_obsspace_empty_obs_file_reader_pool_osdf_parity_1
+# Reference comparisons of the OSDF output. These keep the OSDF output checked in the default
+# build, where the deprecated SinglePool companion run and its *_osdf_parity_* comparisons
+# (in deprecated_reader_pools.cmake) are not built.
+ecbuild_add_test( TARGET  ioda_obsspace_empty_obs_file_reader_pool_osdf_cmp_1
                   TYPE    SCRIPT
-                  COMMAND ${Python3_EXECUTABLE}
-                  ARGS    ${CMAKE_BINARY_DIR}/bin/ioda_compare_obs.py
-                          testoutput/ospace.empty_obs_file_reader_pool.nc4
-                          testoutput/ospace.empty_obs_file_reader_pool_osdf.nc4
-                  TEST_DEPENDS ioda_obsspace_empty_obs_file_reader_pool
-                               ioda_obsspace_empty_obs_file_reader_pool_osdf )
+                  COMMAND bash
+                  ARGS    ${CMAKE_BINARY_DIR}/bin/ioda_compare.sh
+                          netcdf_py
+                          "echo Checking OSDF empty obs space output file"
+                          ospace.empty_obs_file_reader_pool_osdf.nc4
+                  TEST_DEPENDS ioda_obsspace_empty_obs_file_reader_pool_osdf )
 
-# Content equality, not bitwise: the two writers differ in row order and attributes.
-ecbuild_add_test( TARGET  ioda_obsspace_empty_obs_file_reader_pool_osdf_parity_2
+ecbuild_add_test( TARGET  ioda_obsspace_empty_obs_file_reader_pool_osdf_cmp_2
                   TYPE    SCRIPT
-                  COMMAND ${Python3_EXECUTABLE}
-                  ARGS    ${CMAKE_BINARY_DIR}/bin/ioda_compare_obs.py
-                          testoutput/ospace.empty_obs_file_with_channels_reader_pool.nc4
-                          testoutput/ospace.empty_obs_file_with_channels_reader_pool_osdf.nc4
-                  TEST_DEPENDS ioda_obsspace_empty_obs_file_reader_pool
-                               ioda_obsspace_empty_obs_file_reader_pool_osdf )
+                  COMMAND bash
+                  ARGS    ${CMAKE_BINARY_DIR}/bin/ioda_compare.sh
+                          netcdf_py
+                          "echo Checking OSDF empty obs space output file with channels"
+                          ospace.empty_obs_file_with_channels_reader_pool_osdf.nc4
+                  TEST_DEPENDS ioda_obsspace_empty_obs_file_reader_pool_osdf )
 
-
-ecbuild_add_test( TARGET  ioda_obsspace_empty_obs_file_mpi_reader_pool
-                  MPI 4
-                  COMMAND ioda_obsspace
-                  ARGS    "testinput/iodatest_obsspace_empty_obs_file_mpi_reader_pool.yaml"
-                  LIBS  ioda_test
-                  ENVIRONMENT IODA_TEST_CONTAINER=ObsGroup
-                  )
-
-# OSDF parity: the same yaml run again with OSDF. Output file names are tagged with "_osdf"
+# OSDF run of this yaml (the container is selected by IODA_TEST_CONTAINER, which also tags the
+# output file names with "_osdf"). Its ObsGroup companion, which uses the deprecated SinglePool
+# reader, is in deprecated_reader_pools.cmake.
 ecbuild_add_test( TARGET  ioda_obsspace_empty_obs_file_mpi_reader_pool_osdf
                   MPI     4
                   COMMAND ioda_obsspace
@@ -1601,26 +1465,26 @@ ecbuild_add_test( TARGET  ioda_obsspace_empty_obs_file_mpi_reader_pool_osdf
                   ENVIRONMENT IODA_TEST_CONTAINER=OSDF
                   LIBS  ioda_test )
 
-# Content equality, not bitwise: the two writers differ in row order and attributes.
-ecbuild_add_test( TARGET  ioda_obsspace_empty_obs_file_mpi_reader_pool_osdf_parity_1
+# Reference comparisons of the OSDF output. These keep the OSDF output checked in the default
+# build, where the deprecated SinglePool companion run and its *_osdf_parity_* comparisons
+# (in deprecated_reader_pools.cmake) are not built.
+ecbuild_add_test( TARGET  ioda_obsspace_empty_obs_file_mpi_reader_pool_osdf_cmp_1
                   TYPE    SCRIPT
-                  COMMAND ${Python3_EXECUTABLE}
-                  ARGS    ${CMAKE_BINARY_DIR}/bin/ioda_compare_obs.py
-                          testoutput/ospace.empty_obs_file_mpi_reader_pool.nc4
-                          testoutput/ospace.empty_obs_file_mpi_reader_pool_osdf.nc4
-                  TEST_DEPENDS ioda_obsspace_empty_obs_file_mpi_reader_pool
-                               ioda_obsspace_empty_obs_file_mpi_reader_pool_osdf )
+                  COMMAND bash
+                  ARGS    ${CMAKE_BINARY_DIR}/bin/ioda_compare.sh
+                          netcdf_py
+                          "echo Checking OSDF empty obs space output file, MPI 4"
+                          ospace.empty_obs_file_mpi_reader_pool_osdf.nc4
+                  TEST_DEPENDS ioda_obsspace_empty_obs_file_mpi_reader_pool_osdf )
 
-# Content equality, not bitwise: the two writers differ in row order and attributes.
-ecbuild_add_test( TARGET  ioda_obsspace_empty_obs_file_mpi_reader_pool_osdf_parity_2
+ecbuild_add_test( TARGET  ioda_obsspace_empty_obs_file_mpi_reader_pool_osdf_cmp_2
                   TYPE    SCRIPT
-                  COMMAND ${Python3_EXECUTABLE}
-                  ARGS    ${CMAKE_BINARY_DIR}/bin/ioda_compare_obs.py
-                          testoutput/ospace.empty_obs_file_with_channels_mpi_reader_pool.nc4
-                          testoutput/ospace.empty_obs_file_with_channels_mpi_reader_pool_osdf.nc4
-                  TEST_DEPENDS ioda_obsspace_empty_obs_file_mpi_reader_pool
-                               ioda_obsspace_empty_obs_file_mpi_reader_pool_osdf )
-
+                  COMMAND bash
+                  ARGS    ${CMAKE_BINARY_DIR}/bin/ioda_compare.sh
+                          netcdf_py
+                          "echo Checking OSDF empty obs space output file with channels, MPI 4"
+                          ospace.empty_obs_file_with_channels_mpi_reader_pool_osdf.nc4
+                  TEST_DEPENDS ioda_obsspace_empty_obs_file_mpi_reader_pool_osdf )
 
 ecbuild_add_test( TARGET  ioda_obsspace_missing_obs_file_warn
                   COMMAND ioda_obsspace
@@ -1744,33 +1608,6 @@ ecbuild_add_test( TARGET  ioda_obsspace_missing_obs_file_error_def
                           Y
                   )
 
-# new reader
-ecbuild_add_test( TARGET  ioda_obsspace_missing_obs_file_error_reader_pool
-                  TYPE    SCRIPT
-                  COMMAND bash
-                  ARGS    ${CMAKE_BINARY_DIR}/bin/ioda_compare.sh
-                          hdf5
-                          "${CMAKE_BINARY_DIR}/bin/time_IodaIO.x
-                          testinput/iodatest_obsspace_missing_obs_file_error_reader_pool.yaml"
-                          testoutput/ospace.missing_obs_file_error_reader_pool.nc4
-                          0.0
-                          N
-                          Y
-                  )
-
-ecbuild_add_test( TARGET  ioda_obsspace_missing_obs_file_error_def_reader_pool
-                  TYPE    SCRIPT
-                  COMMAND bash
-                  ARGS    ${CMAKE_BINARY_DIR}/bin/ioda_compare.sh
-                          hdf5
-                          "${CMAKE_BINARY_DIR}/bin/time_IodaIO.x
-                          testinput/iodatest_obsspace_missing_obs_file_error_def_reader_pool.yaml"
-                          testoutput/ospace.missing_obs_file_error_def_reader_pool.nc4
-                          0.0
-                          N
-                          Y
-                  )
-
 if (odc_FOUND)
   ecbuild_add_test( TARGET  ioda_obsspace_missing_obs_file_warn_odc
                     COMMAND ioda_obsspace
@@ -1843,32 +1680,6 @@ if (odc_FOUND)
                             Y
                     )
 
-  # new reader
-  ecbuild_add_test( TARGET  ioda_obsspace_missing_obs_file_error_odc_reader_pool
-                    TYPE    SCRIPT
-                    COMMAND bash
-                    ARGS    ${CMAKE_BINARY_DIR}/bin/ioda_compare.sh
-                            hdf5
-                            "${CMAKE_BINARY_DIR}/bin/time_IodaIO.x
-                            testinput/iodatest_obsspace_missing_obs_file_error_odc_reader_pool.yaml"
-                            testoutput/ospace.missing_obs_file_error_odc_reader_pool.nc4
-                            0.0
-                            N
-                            Y
-                    )
-
-  ecbuild_add_test( TARGET  ioda_obsspace_missing_obs_file_error_def_odc_reader_pool
-                    TYPE    SCRIPT
-                    COMMAND bash
-                    ARGS    ${CMAKE_BINARY_DIR}/bin/ioda_compare.sh
-                            hdf5
-                            "${CMAKE_BINARY_DIR}/bin/time_IodaIO.x
-                            testinput/iodatest_obsspace_missing_obs_file_error_def_odc_reader_pool.yaml"
-                            testoutput/ospace.missing_obs_file_error_def_odc_reader_pool.nc4
-                            0.0
-                            N
-                            Y
-                    )
 endif()
 
 ecbuild_add_test( TARGET  ioda_obsspace_grouping
@@ -1886,14 +1697,9 @@ ecbuild_add_test( TARGET  ioda_obsspace_grouping_osdf
                   ENVIRONMENT IODA_TEST_CONTAINER=OSDF
                   LIBS  ioda_test )
 
-ecbuild_add_test( TARGET  ioda_obsspace_grouping_reader_pool
-                  COMMAND ioda_obsspace
-                  ARGS    "testinput/iodatest_obsspace_grouping_reader_pool.yaml"
-                  LIBS  ioda_test
-                  ENVIRONMENT IODA_TEST_CONTAINER=ObsGroup
-                  )
-
-# OSDF parity: the same yaml run again with the container selected by IODA_TEST_CONTAINER.
+# OSDF run of this yaml (the container is selected by IODA_TEST_CONTAINER, which also tags the
+# output file names with "_osdf"). Its ObsGroup companion, which uses the deprecated SinglePool
+# reader, is in deprecated_reader_pools.cmake.
 # This yaml writes no output file, so no comparison step is needed.
 ecbuild_add_test( TARGET  ioda_obsspace_grouping_reader_pool_osdf
                   COMMAND ioda_obsspace
@@ -1945,46 +1751,6 @@ ecbuild_add_test( TARGET  ioda_obsspace_index_recnum_twfilt_mpi_4
                   ARGS    "testinput/iodatest_obsspace_index_recnum_twfilt.yaml"
                   LIBS  ioda_test
                   ENVIRONMENT IODA_TEST_CONTAINER=ObsGroup
-                  )
-
-ecbuild_add_test( TARGET  ioda_obsspace_index_recnum_reader_pool
-                  COMMAND ioda_obsspace_index_recnum
-                  ARGS    "testinput/iodatest_obsspace_index_recnum_reader_pool.yaml"
-                  LIBS  ioda_test
-                  )
-
-ecbuild_add_test( TARGET  ioda_obsspace_index_recnum_mpi_2_reader_pool
-                  MPI 2
-                  COMMAND ioda_obsspace_index_recnum
-                  ARGS    "testinput/iodatest_obsspace_index_recnum_mpi_2_reader_pool.yaml"
-                  LIBS  ioda_test
-                  )
-
-ecbuild_add_test( TARGET  ioda_obsspace_index_recnum_mpi_4_reader_pool
-                  MPI 4
-                  COMMAND ioda_obsspace_index_recnum
-                  ARGS    "testinput/iodatest_obsspace_index_recnum_mpi_4_reader_pool.yaml"
-                  LIBS  ioda_test
-                  )
-
-ecbuild_add_test( TARGET  ioda_obsspace_index_recnum_twfilt_reader_pool
-                  COMMAND ioda_obsspace_index_recnum
-                  ARGS    "testinput/iodatest_obsspace_index_recnum_twfilt_reader_pool.yaml"
-                  LIBS  ioda_test
-                  )
-
-ecbuild_add_test( TARGET  ioda_obsspace_index_recnum_twfilt_mpi_2_reader_pool
-                  MPI 2
-                  COMMAND ioda_obsspace_index_recnum
-                  ARGS    "testinput/iodatest_obsspace_index_recnum_twfilt_mpi_2_reader_pool.yaml"
-                  LIBS  ioda_test
-                  )
-
-ecbuild_add_test( TARGET  ioda_obsspace_index_recnum_twfilt_mpi_4_reader_pool
-                  MPI 4
-                  COMMAND ioda_obsspace_index_recnum
-                  ARGS    "testinput/iodatest_obsspace_index_recnum_twfilt_mpi_4_reader_pool.yaml"
-                  LIBS  ioda_test
                   )
 
 ecbuild_add_test( TARGET  ioda_obsspace_index_recnum_multiple_input_files
@@ -2254,67 +2020,17 @@ ecbuild_add_test( TARGET  ioda_obsspace_mpi_osdf_parity_5
                   TEST_DEPENDS ioda_obsspace_mpi
                                ioda_obsspace_mpi_osdf )
 
-ecbuild_add_test( TARGET  ioda_obsspace_mpi_reader_pool
-                  MPI     2
-                  COMMAND ioda_obsspace
-                  ARGS    "testinput/iodatest_obsspace_mpi_reader_pool.yaml"
-                  ENVIRONMENT IODA_TEST_CONTAINER=ObsGroup
-                  )
-
-# OSDF parity: the same yaml run again with the container selected by IODA_TEST_CONTAINER,
-# which also tags the output file names with "_osdf" so the two runs do not collide.
+# OSDF run of this yaml (the container is selected by IODA_TEST_CONTAINER, which also tags the
+# output file names with "_osdf"). Its ObsGroup companion, which uses the deprecated SinglePool
+# reader, is in deprecated_reader_pools.cmake.
+# Without the reader setting this yaml is identical to iodatest_obsspace_mpi.yaml, whose OSDF
+# output is compared with the ObsGroup output by ioda_obsspace_mpi_osdf_parity_*.
 ecbuild_add_test( TARGET  ioda_obsspace_mpi_reader_pool_osdf
                   MPI     2
                   COMMAND ioda_obsspace
                   ARGS    "testinput/iodatest_obsspace_mpi_reader_pool.yaml"
                   ENVIRONMENT IODA_TEST_CONTAINER=OSDF
                   )
-
-# Content equality, not bitwise: the two writers differ in row order and attributes.
-ecbuild_add_test( TARGET  ioda_obsspace_mpi_reader_pool_osdf_parity_1
-                  TYPE    SCRIPT
-                  COMMAND ${Python3_EXECUTABLE}
-                  ARGS    ${CMAKE_BINARY_DIR}/bin/ioda_compare_obs.py
-                          testoutput/diagout_mpi_reader_pool.nc4
-                          testoutput/diagout_mpi_reader_pool_osdf.nc4
-                  TEST_DEPENDS ioda_obsspace_mpi_reader_pool
-                               ioda_obsspace_mpi_reader_pool_osdf )
-
-ecbuild_add_test( TARGET  ioda_obsspace_mpi_reader_pool_osdf_parity_2
-                  TYPE    SCRIPT
-                  COMMAND ${Python3_EXECUTABLE}
-                  ARGS    ${CMAKE_BINARY_DIR}/bin/ioda_compare_obs.py
-                          testoutput/ospace.generate.random.mpi_reader_pool.nc4
-                          testoutput/ospace.generate.random.mpi_reader_pool_osdf.nc4
-                  TEST_DEPENDS ioda_obsspace_mpi_reader_pool
-                               ioda_obsspace_mpi_reader_pool_osdf )
-
-ecbuild_add_test( TARGET  ioda_obsspace_mpi_reader_pool_osdf_parity_3
-                  TYPE    SCRIPT
-                  COMMAND ${Python3_EXECUTABLE}
-                  ARGS    ${CMAKE_BINARY_DIR}/bin/ioda_compare_obs.py
-                          testoutput/ospace.generate.list.mpi_reader_pool.nc4
-                          testoutput/ospace.generate.list.mpi_reader_pool_osdf.nc4
-                  TEST_DEPENDS ioda_obsspace_mpi_reader_pool
-                               ioda_obsspace_mpi_reader_pool_osdf )
-
-ecbuild_add_test( TARGET  ioda_obsspace_mpi_reader_pool_osdf_parity_4
-                  TYPE    SCRIPT
-                  COMMAND ${Python3_EXECUTABLE}
-                  ARGS    ${CMAKE_BINARY_DIR}/bin/ioda_compare_obs.py
-                          testoutput/diagout_with_groups_mpi_reader_pool.nc4
-                          testoutput/diagout_with_groups_mpi_reader_pool_osdf.nc4
-                  TEST_DEPENDS ioda_obsspace_mpi_reader_pool
-                               ioda_obsspace_mpi_reader_pool_osdf )
-
-ecbuild_add_test( TARGET  ioda_obsspace_mpi_reader_pool_osdf_parity_5
-                  TYPE    SCRIPT
-                  COMMAND ${Python3_EXECUTABLE}
-                  ARGS    ${CMAKE_BINARY_DIR}/bin/ioda_compare_obs.py
-                          testoutput/diagout_with_groups_twfilt_mpi_reader_pool.nc4
-                          testoutput/diagout_with_groups_twfilt_mpi_reader_pool_osdf.nc4
-                  TEST_DEPENDS ioda_obsspace_mpi_reader_pool
-                               ioda_obsspace_mpi_reader_pool_osdf )
 
 ecbuild_add_test( TARGET  ioda_obsspace_marine
                   COMMAND ioda_obsspace
@@ -2336,19 +2052,9 @@ if (odc_FOUND)
                     ARGS    "testinput/iodatest_obsspace_odc.yaml"
                     )
 
-  ecbuild_add_test( TARGET  ioda_obsspace_odc_reader_pool
-                    COMMAND ioda_obsspace
-                    ARGS    "testinput/iodatest_obsspace_odc_reader_pool.yaml"
-                    )
-
   ecbuild_add_test( TARGET  ioda_obsspace_odc_atms
                     COMMAND ioda_obsspace
                     ARGS    "testinput/iodatest_obsspace_odc_atms.yaml"
-                    )
-
-  ecbuild_add_test( TARGET  ioda_obsspace_odc_atms_reader_pool
-                    COMMAND ioda_obsspace
-                    ARGS    "testinput/iodatest_obsspace_odc_atms_reader_pool.yaml"
                     )
 
   ecbuild_add_test( TARGET  ioda_obsspace_odc_atms_parallel_io
@@ -3228,23 +2934,9 @@ ecbuild_add_test( TARGET  ioda_obsspace_filter_to_zero_obs_amsua_osdf_cmp
                           filter_to_zero_obs.amsua.osdf.nc4
                   TEST_DEPENDS ioda_obsspace_filter_to_zero_obs_osdf )
 
-# Note: This test is for ObsGroup only, since the "reader_pool" naming refers to
-# the ObsGroup based reader pool, which is slated for deprecation. In general,
-# any SinglePool based reader falls into the "only test with ObsGroup" category.
-ecbuild_add_test( TARGET  ioda_obsspace_zero_obs_reader_pool
-                  COMMAND ioda_obsspace
-                  ARGS    "testinput/iodatest_obsspace_zero_obs_reader_pool.yaml"
-                  LIBS  ioda_test
-                  )
-
-ecbuild_add_test( TARGET  ioda_obsspace_filter_to_zero_obs_reader_pool
-                  COMMAND ioda_obsspace
-                  ARGS    "testinput/iodatest_obsspace_filter_to_zero_obs_reader_pool.yaml"
-                  LIBS  ioda_test
-                  ENVIRONMENT IODA_TEST_CONTAINER=ObsGroup
-                  )
-
-# OSDF parity: the same yaml run again with the container selected by IODA_TEST_CONTAINER.
+# OSDF run of this yaml (the container is selected by IODA_TEST_CONTAINER, which also tags the
+# output file names with "_osdf"). Its ObsGroup companion, which uses the deprecated SinglePool
+# reader, is in deprecated_reader_pools.cmake.
 # This yaml writes no output file, so no comparison step is needed.
 ecbuild_add_test( TARGET  ioda_obsspace_filter_to_zero_obs_reader_pool_osdf
                   COMMAND ioda_obsspace
@@ -4304,40 +3996,6 @@ ecbuild_add_test( TARGET  ioda_time_io_cmp_gmi_gpm_osdf_mpi4_0003
                           gmi_gpm_obs_2018041500_m_time_osdf_mpi4_0003.nc4
                   TEST_DEPENDS ioda_time_io_osdf_mpi4)
 
-# this test creates new output files
-ecbuild_add_test( TARGET  ioda_time_io_reader_pool
-                  COMMAND ${CMAKE_BINARY_DIR}/bin/time_IodaIO.x
-                  ARGS    "testinput/iodatest_time_io_reader_pool.yaml"
-                  TEST_DEPENDS ioda_clean_time_io_files )
-
-# the following tests compare the output files
-ecbuild_add_test( TARGET  ioda_time_io_cmp_sondes_reader_pool
-                  TYPE    SCRIPT
-                  COMMAND bash
-                  ARGS    ${CMAKE_BINARY_DIR}/bin/ioda_compare.sh
-                          netcdf
-                          "echo Checking time io (reader pool) sondes"
-                          sondes_obs_2018041500_m_time_reader_pool.nc4
-                  TEST_DEPENDS ioda_time_io_reader_pool)
-
-ecbuild_add_test( TARGET  ioda_time_io_cmp_amsua_n19_reader_pool
-                  TYPE    SCRIPT
-                  COMMAND bash
-                  ARGS    ${CMAKE_BINARY_DIR}/bin/ioda_compare.sh
-                          netcdf
-                          "echo Checking time io (reader pool) AMSU-A NOAA19"
-                          amsua_n19_obs_2018041500_m_time_reader_pool.nc4
-                  TEST_DEPENDS ioda_time_io_reader_pool)
-
-ecbuild_add_test( TARGET  ioda_time_io_cmp_gnssro_reader_pool
-                  TYPE    SCRIPT
-                  COMMAND bash
-                  ARGS    ${CMAKE_BINARY_DIR}/bin/ioda_compare.sh
-                          netcdf
-                          "echo Checking time io (reader pool) GNSSRO"
-                          gnssro_obs_2021080606_s_time_reader_pool.nc4
-                  TEST_DEPENDS ioda_time_io_reader_pool)
-
 if (odc_FOUND)
   ecbuild_add_test( TARGET ioda_clean_time_io_files_osdf_odc_to_nc4
                     COMMAND rm
@@ -4410,31 +4068,6 @@ if (odc_FOUND)
                             atms_time.odb
                     TEST_DEPENDS ioda_time_io_odc)
 
-  # this test creates new output files
-  ecbuild_add_test( TARGET  ioda_time_io_reader_pool_odc
-                    COMMAND ${CMAKE_BINARY_DIR}/bin/time_IodaIO.x
-                    ARGS    "testinput/iodatest_time_io_reader_pool_odc.yaml"
-                    TEST_DEPENDS ioda_clean_time_io_files_odc )
-
-  # the following tests compare the output files
-  ecbuild_add_test( TARGET  ioda_time_io_cmp_aircraft_reader_pool_odc
-                    TYPE    SCRIPT
-                    COMMAND bash
-                    ARGS    ${CMAKE_BINARY_DIR}/bin/ioda_compare.sh
-                            odb
-                            "echo Checking time io (reader pool) aircraft"
-                            aircraft_time_reader_pool.odb
-                    TEST_DEPENDS ioda_time_io_reader_pool_odc)
-
-  ecbuild_add_test( TARGET  ioda_time_io_cmp_atms_reader_pool_odc
-                    TYPE    SCRIPT
-                    COMMAND bash
-                    ARGS    ${CMAKE_BINARY_DIR}/bin/ioda_compare.sh
-                            odb
-                            "echo Checking time io (reader pool) ATMS"
-                            atms_time_reader_pool.odb
-                    TEST_DEPENDS ioda_time_io_reader_pool_odc)
-
 ## OSDF tests
   # this test creates new output files
   ecbuild_add_test( TARGET  ioda_time_io_odc_osdf
@@ -4463,105 +4096,6 @@ if (odc_FOUND)
 endif()
 
 #####################################################################
-# Test the new reader with externally prepared input files
-#####################################################################
-
-# this test creates new output files
-ecbuild_add_test( TARGET  ioda_time_io_reader_pool_ext_file_prep
-                  COMMAND ${CMAKE_BINARY_DIR}/bin/time_IodaIO.x
-                  ARGS    "testinput/iodatest_time_io_reader_pool_ext_file_prep.yaml"
-                  TEST_DEPENDS ioda_clean_time_io_files
-                               ioda_build_amsua_n19_file_set
-                               ioda_build_gnssro_file_set
-                               ioda_build_windborne_file_set
-                               ioda_build_sondes_file_set )
-
-# the following tests compare the output files
-ecbuild_add_test( TARGET  ioda_time_io_cmp_sondes_reader_pool_ext_file_prep
-                  TYPE    SCRIPT
-                  COMMAND bash
-                  ARGS    ${CMAKE_BINARY_DIR}/bin/ioda_compare.sh
-                          netcdf
-                          "echo Checking time io (reader pool ext file prep) sondes"
-                          sondes_obs_2018041500_m_time_reader_pool_ext_file_prep.nc4
-                  TEST_DEPENDS ioda_time_io_reader_pool_ext_file_prep )
-
-ecbuild_add_test( TARGET  ioda_time_io_cmp_amsua_n19_reader_pool_ext_file_prep
-                  TYPE    SCRIPT
-                  COMMAND bash
-                  ARGS    ${CMAKE_BINARY_DIR}/bin/ioda_compare.sh
-                          netcdf
-                          "echo Checking time io (reader pool ext file prep) AMSU-A NOAA19"
-                          amsua_n19_obs_2018041500_m_time_reader_pool_ext_file_prep.nc4
-                  TEST_DEPENDS ioda_time_io_reader_pool_ext_file_prep )
-
-ecbuild_add_test( TARGET  ioda_time_io_cmp_gnssro_reader_pool_ext_file_prep
-                  TYPE    SCRIPT
-                  COMMAND bash
-                  ARGS    ${CMAKE_BINARY_DIR}/bin/ioda_compare.sh
-                          netcdf
-                          "echo Checking time io (reader pool ext file prep) GNSSRO"
-                          gnssro_obs_2021080606_s_time_reader_pool_ext_file_prep.nc4
-                  TEST_DEPENDS ioda_time_io_reader_pool_ext_file_prep)
-
-ecbuild_add_test( TARGET  ioda_time_io_cmp_windborne_reader_pool_ext_file_prep
-                  TYPE    SCRIPT
-                  COMMAND bash
-                  ARGS    ${CMAKE_BINARY_DIR}/bin/ioda_compare.sh
-                          netcdf
-                          "echo Checking time io (reader pool ext file prep) Windborne"
-                          windborne_obs_2022021600_s_time_reader_pool_ext_file_prep.nc4
-                  TEST_DEPENDS ioda_time_io_reader_pool_ext_file_prep)
-
-# this test creates new output files
-ecbuild_add_test( TARGET  ioda_time_io_reader_pool_ext_file_prep_mpi7
-                  MPI 7
-                  COMMAND ${CMAKE_BINARY_DIR}/bin/time_IodaIO.x
-                  ARGS    "testinput/iodatest_time_io_reader_pool_ext_file_prep_mpi7.yaml"
-                  TEST_DEPENDS ioda_clean_time_io_files
-                               ioda_build_amsua_n19_file_set_mpi7
-                               ioda_build_gnssro_file_set_mpi7
-                               ioda_build_windborne_file_set_mpi7
-                               ioda_build_sondes_file_set_mpi7 )
-
-# the following tests compare the output files
-ecbuild_add_test( TARGET  ioda_time_io_cmp_sondes_reader_pool_ext_file_prep_mpi7
-                  TYPE    SCRIPT
-                  COMMAND bash
-                  ARGS    ${CMAKE_BINARY_DIR}/bin/ioda_compare.sh
-                          netcdf
-                          "echo Checking time io (reader pool ext file prep) sondes"
-                          sondes_obs_2018041500_m_time_reader_pool_ext_file_prep_mpi7.nc4
-                  TEST_DEPENDS ioda_time_io_reader_pool_ext_file_prep_mpi7)
-
-ecbuild_add_test( TARGET  ioda_time_io_cmp_amsua_n19_reader_pool_ext_file_prep_mpi7
-                  TYPE    SCRIPT
-                  COMMAND bash
-                  ARGS    ${CMAKE_BINARY_DIR}/bin/ioda_compare.sh
-                          netcdf
-                          "echo Checking time io (reader pool ext file prep) AMSU-A NOAA19"
-                          amsua_n19_obs_2018041500_m_time_reader_pool_ext_file_prep_mpi7.nc4
-                  TEST_DEPENDS ioda_time_io_reader_pool_ext_file_prep_mpi7)
-
-ecbuild_add_test( TARGET  ioda_time_io_cmp_gnssro_reader_pool_ext_file_prep_mpi7
-                  TYPE    SCRIPT
-                  COMMAND bash
-                  ARGS    ${CMAKE_BINARY_DIR}/bin/ioda_compare.sh
-                          netcdf
-                          "echo Checking time io (reader pool ext file prep) GNSSRO"
-                          gnssro_obs_2021080606_s_time_reader_pool_ext_file_prep_mpi7.nc4
-                  TEST_DEPENDS ioda_time_io_reader_pool_ext_file_prep_mpi7)
-
-ecbuild_add_test( TARGET  ioda_time_io_cmp_windborne_reader_pool_ext_file_prep_mpi7
-                  TYPE    SCRIPT
-                  COMMAND bash
-                  ARGS    ${CMAKE_BINARY_DIR}/bin/ioda_compare.sh
-                          netcdf
-                          "echo Checking time io (reader pool ext file prep) Windborne"
-                          windborne_obs_2022021600_s_time_reader_pool_ext_file_prep_mpi7.nc4
-                  TEST_DEPENDS ioda_time_io_reader_pool_ext_file_prep_mpi7)
-
-#####################################################################
 # Test the random_ObsVectorIO.x app
 #####################################################################
 
@@ -4585,90 +4119,6 @@ ecbuild_add_test( TARGET  ioda_random_obsvector_io_osdf_cmp_amsua_n19
                           "echo Checking random obsvector io AMSU-A NOAA19"
                           amsua_n19_obs_2018041500_m_rand_ovec_io_osdf.nc4
                   TEST_DEPENDS ioda_random_obsvector_io_osdf )
-
-#####################################################################
-# Test the ioda-buildInputFileSet.x app
-#####################################################################
-
-# this test removes the output files from prior testing
-ecbuild_add_test( TARGET  ioda_clean_build_file_set_files
-                  COMMAND rm
-                  ARGS    "-f"
-                    "testwork/build_file_set/amsua_n19_obs_2018041500_m_prep_file_info.nc4"
-                    "testwork/build_file_set/amsua_n19_obs_2018041500_m_0000.nc4"
-                    "testwork/build_file_set/sondes_obs_2018041500_m_prep_file_info.nc4"
-                    "testwork/build_file_set/sondes_obs_2018041500_m_0000.nc4"
-                    "testwork/build_file_set/gnssro_obs_2021080606_s_prep_file_info.nc4"
-                    "testwork/build_file_set/gnssro_obs_2021080606_s_0000.nc4"
-                    "testwork/build_file_set/windborne_obs_20220216T00_s_prep_file_info.nc4"
-                    "testwork/build_file_set/windborne_obs_20220216T00_s_0000.nc4"
-                    "testwork/build_file_set_mpi7/amsua_n19_obs_2018041500_m_prep_file_info_mpi7.nc4"
-                    "testwork/build_file_set_mpi7/amsua_n19_obs_2018041500_m_mpi7_0000.nc4"
-                    "testwork/build_file_set_mpi7/amsua_n19_obs_2018041500_m_mpi7_0001.nc4"
-                    "testwork/build_file_set_mpi7/amsua_n19_obs_2018041500_m_mpi7_0002.nc4"
-                    "testwork/build_file_set_mpi7/amsua_n19_obs_2018041500_m_mpi7_0003.nc4"
-                    "testwork/build_file_set_mpi7/sondes_obs_2018041500_m_prep_file_info_mpi7.nc4"
-                    "testwork/build_file_set_mpi7/sondes_obs_2018041500_m_mpi7_0000.nc4"
-                    "testwork/build_file_set_mpi7/sondes_obs_2018041500_m_mpi7_0001.nc4"
-                    "testwork/build_file_set_mpi7/sondes_obs_2018041500_m_mpi7_0002.nc4"
-                    "testwork/build_file_set_mpi7/sondes_obs_2018041500_m_mpi7_0003.nc4"
-                    "testwork/build_file_set_mpi7/gnssro_obs_2021080606_s_prep_file_info_mpi7.nc4"
-                    "testwork/build_file_set_mpi7/gnssro_obs_2021080606_s_mpi7_0000.nc4"
-                    "testwork/build_file_set_mpi7/gnssro_obs_2021080606_s_mpi7_0001.nc4"
-                    "testwork/build_file_set_mpi7/gnssro_obs_2021080606_s_mpi7_0002.nc4"
-                    "testwork/build_file_set_mpi7/gnssro_obs_2021080606_s_mpi7_0003.nc4"
-                    "testwork/build_file_set_mpi7/windborne_obs_2021080606_s_mpi7_0000.nc4"
-                    "testwork/build_file_set_mpi7/windborne_obs_2021080606_s_mpi7_0001.nc4"
-                    "testwork/build_file_set_mpi7/windborne_obs_2021080606_s_mpi7_0002.nc4"
-                    "testwork/build_file_set_mpi7/windborne_obs_2021080606_s_mpi7_0003.nc4" )
-
-# amsua n19, communicator target size 1
-ecbuild_add_test( TARGET  ioda_build_amsua_n19_file_set
-                  COMMAND ${CMAKE_BINARY_DIR}/bin/ioda-buildInputFileSet.x
-                  ARGS    "testinput/iodatest_build_amsua_n19_file_set.yaml"
-                  TEST_DEPENDS ioda_clean_build_file_set_files )
-
-# sondes, communicator target size 1
-ecbuild_add_test( TARGET  ioda_build_sondes_file_set
-                  COMMAND ${CMAKE_BINARY_DIR}/bin/ioda-buildInputFileSet.x
-                  ARGS    "testinput/iodatest_build_sondes_file_set.yaml"
-                  TEST_DEPENDS ioda_clean_build_file_set_files )
-
-# gnssro, communicator target size 1
-ecbuild_add_test( TARGET  ioda_build_gnssro_file_set
-                  COMMAND ${CMAKE_BINARY_DIR}/bin/ioda-buildInputFileSet.x
-                  ARGS    "testinput/iodatest_build_gnssro_file_set.yaml"
-                  TEST_DEPENDS ioda_clean_build_file_set_files )
-
-# windborne, communicator target size 1
-ecbuild_add_test( TARGET  ioda_build_windborne_file_set
-                  COMMAND ${CMAKE_BINARY_DIR}/bin/ioda-buildInputFileSet.x
-                  ARGS    "testinput/iodatest_build_windborne_file_set.yaml"
-                  TEST_DEPENDS ioda_clean_build_file_set_files )
-
-# amsua n19, communicator target size 7
-ecbuild_add_test( TARGET  ioda_build_amsua_n19_file_set_mpi7
-                  COMMAND ${CMAKE_BINARY_DIR}/bin/ioda-buildInputFileSet.x
-                  ARGS    "testinput/iodatest_build_amsua_n19_file_set_mpi7.yaml"
-                  TEST_DEPENDS ioda_clean_build_file_set_files )
-
-# sondes, communicator target size 7
-ecbuild_add_test( TARGET  ioda_build_sondes_file_set_mpi7
-                  COMMAND ${CMAKE_BINARY_DIR}/bin/ioda-buildInputFileSet.x
-                  ARGS    "testinput/iodatest_build_sondes_file_set_mpi7.yaml"
-                  TEST_DEPENDS ioda_clean_build_file_set_files )
-
-# gnssro, communicator target size 7
-ecbuild_add_test( TARGET  ioda_build_gnssro_file_set_mpi7
-                  COMMAND ${CMAKE_BINARY_DIR}/bin/ioda-buildInputFileSet.x
-                  ARGS    "testinput/iodatest_build_gnssro_file_set_mpi7.yaml"
-                  TEST_DEPENDS ioda_clean_build_file_set_files )
-
-# windborne, communicator target size 7
-ecbuild_add_test( TARGET  ioda_build_windborne_file_set_mpi7
-                  COMMAND ${CMAKE_BINARY_DIR}/bin/ioda-buildInputFileSet.x
-                  ARGS    "testinput/iodatest_build_windborne_file_set_mpi7.yaml"
-                  TEST_DEPENDS ioda_clean_build_file_set_files )
 
 #####################################################################
 # Test the ioda-filterObs.x application
@@ -6266,6 +5716,27 @@ ecbuild_add_test(
 #####################################################################
 # Set up the testinput and testoutput directories
 #####################################################################
+
+# DEPRECATED(reader pools): remove with the DEPRECATED_READER_POOLS build option
+# Tests of the deprecated reader pools (SinglePool, NonoverlappingPool, PrepInputFiles)
+# and ioda-buildInputFileSet.x, built only with -DIODA_ENABLE_DEPRECATED_READER_POOLS=ON.
+# Without the option, a single test checks that asking for a deprecated reader fails with
+# a message that points to the OSDF reader first and to the build option second.
+# Must come before the test input symlinks and work directories are created below.
+if( HAVE_DEPRECATED_READER_POOLS )
+  include( ${CMAKE_CURRENT_SOURCE_DIR}/deprecated_reader_pools.cmake )
+else()
+  list( APPEND ioda_test_input
+    testinput/iodatest_deprecated_reader_pool_not_built.yaml
+  )
+  ecbuild_add_test( TARGET  ioda_deprecated_reader_pool_not_built
+                    COMMAND ioda_obsspace
+                    ARGS    "testinput/iodatest_deprecated_reader_pool_not_built.yaml"
+                    )
+  set_tests_properties( ioda_deprecated_reader_pool_not_built
+                        PROPERTIES
+                        PASS_REGULAR_EXPRESSION "IODA_ENABLE_DEPRECATED_READER_POOLS=ON" )
+endif()
 
 # Create symlink to input YAML configuration files
 file(MAKE_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/testinput)

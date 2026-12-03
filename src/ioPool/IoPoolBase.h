@@ -107,6 +107,7 @@ class IODA_DL IoPoolBase : public util::Printable {
   /// \brief parallel io flag, true -> read/write in parallel mode
   bool isParallelIo() const { return isParallelIo_; }
 
+  // DEPRECATED(reader pools): remove with the DEPRECATED_READER_POOLS build option
   /// \brief target pool size
   int targetPoolSize() const { return targetPoolSize_; }
 

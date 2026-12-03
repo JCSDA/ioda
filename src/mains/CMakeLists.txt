@@ -12,9 +12,12 @@ ecbuild_add_executable( TARGET  random_ObsVectorIO.x
                         SOURCES randomObsVectorIO.cc
                         LIBS    ioda )
 
-ecbuild_add_executable( TARGET  ioda-buildInputFileSet.x
-                        SOURCES buildInputFileSet.cc
-                        LIBS    ioda )
+# DEPRECATED(reader pools): remove with the DEPRECATED_READER_POOLS build option
+if( HAVE_DEPRECATED_READER_POOLS )
+  ecbuild_add_executable( TARGET  ioda-buildInputFileSet.x
+                          SOURCES buildInputFileSet.cc
+                          LIBS    ioda )
+endif()
 
 add_subdirectory( validator )
 add_subdirectory( odfDemo )

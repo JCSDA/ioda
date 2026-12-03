@@ -5,8 +5,8 @@ time window:
 
 observations:
 - obs space: &radar_space
-    name: Radar
-    use data frame container: false
+    name: "Radar (OSDF, RoundRobin)"
+    use data frame container: true
     simulated variables: [radialVelocity]
     obsdatain:
       engine:
@@ -19,8 +19,6 @@ observations:
         group variables: [dateTime, beamTiltAngle, stationIdentification]
     distribution:
       name: Identity
-    io pool:
-      reader name: NonoverlappingPool
   test data: &radar_test_data
     gnlocs: 495
     gnlocs outside time window: 0
@@ -44,11 +42,6 @@ observations:
     tolerance:
       - 1.0e-7
     variables for putget test: []
-- obs space:
-    <<: *radar_space
-    name: "Radar (OSDF, RoundRobin)"
-    use data frame container: true
-  test data: *radar_test_data
 - obs space:
     <<: *radar_space
     name: "Radar (OSDF, Identity)"

@@ -41,6 +41,11 @@ static const int msgIsVarData = 0;
 ReaderSinglePool::ReaderSinglePool(
     const IoPoolParameters & configParams, const ReaderPoolCreationParameters & createParams)
         : ReaderPoolBase(configParams, createParams) {
+    // DEPRECATED(reader pools): remove with the DEPRECATED_READER_POOLS build option
+    oops::Log::warning() << "WARNING: the 'SinglePool' io pool reader is deprecated "
+        "and will be removed. Please move to the OSDF reader (which is the default)"
+        "If you cannot move yet, let the ioda team know that you use it." << std::endl;
+
     // Check that we have a valid entry for the file preparation type
     if ((createParams.inputFilePrepType != "external") &&
         (createParams.inputFilePrepType != "internal")) {

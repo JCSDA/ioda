@@ -38,6 +38,11 @@ class BuildInputFileSet : public oops::Application {
 
   // -----------------------------------------------------------------------------
   int execute(const eckit::Configuration & fullConfig) const override {
+      // DEPRECATED(reader pools): remove with the DEPRECATED_READER_POOLS build option
+      oops::Log::warning() << "WARNING: ioda-buildInputFileSet.x is deprecate and will be "
+          "removed. If you cannot move yet, let the ioda team know that you use it."
+          << std::endl;
+
       // Get the observation time window
       const util::TimeWindow timeWindow(fullConfig.getSubConfiguration("time window"));
       oops::Log::info() << "Observation window: " << timeWindow << std::endl;

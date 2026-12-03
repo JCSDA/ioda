@@ -50,12 +50,21 @@ TESTINPUT = IODA_ROOT / 'test' / 'testinput'
 CMAKELISTS = IODA_ROOT / 'test' / 'CMakeLists.txt'
 
 
-def registrations_by_yaml(cmakelists):
+def registration_files():
+    """CMakeLists.txt plus the *.cmake files it include()s from the test directory.
+
+    DEPRECATED(reader pools): the *.cmake part exists for deprecated_reader_pools.cmake;
+    remove it with the DEPRECATED_READER_POOLS build option.
+    """
+    return [CMAKELISTS] + sorted((IODA_ROOT / 'test').glob('*.cmake'))
+
+
+def registrations_by_yaml(cmake_files):
     """Map each testinput yaml to whether every ctest using it sets IODA_TEST_CONTAINER.
 
     Returns {yaml_path: (n_registrations, n_with_env)}.
     """
-    text = open(cmakelists).read()
+    text = '\n'.join(open(f).read() for f in cmake_files)
     out = {}
     for m in re.finditer(r'ecbuild_add_test\s*\(', text):
         start = m.end()
@@ -160,7 +169,7 @@ def main():
               'it lives in; it has probably been copied somewhere else.' % absent[0])
         return 1
 
-    regs = registrations_by_yaml(CMAKELISTS)
+    regs = registrations_by_yaml(registration_files())
     paths = sorted(glob.glob(os.path.join(TESTINPUT, '**', '*.yaml'), recursive=True))
     results = [check_file(p, os.path.relpath(p, TESTINPUT), regs) for p in paths]
 

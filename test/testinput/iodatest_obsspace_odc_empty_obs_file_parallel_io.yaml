@@ -5,8 +5,8 @@ time window:
 
 observations:
 - obs space: &empty_space
-    name: "Empty ODC obs file"
-    use data frame container: false
+    name: "Empty ODC obs file (OSDF)"
+    use data frame container: true
     simulated variables: ['height']
     obsdatain:
       engine:
@@ -16,8 +16,6 @@ observations:
         query file: ../share/test/testinput/iodatest_odb_surface.yaml
     distribution:
       name: Identity
-    io pool:
-      reader name: NonoverlappingPool
     obs perturbations seed: 25
   test data: &empty_test_data
     gnlocs: 0
@@ -48,11 +46,3 @@ observations:
     tolerance:
       - 1.0e-14
     variables for putget test: []
-
-- obs space:
-    <<: *empty_space
-    name: "Empty ODC obs file (OSDF)"
-    distribution:
-      name: Identity
-    use data frame container: true
-  test data: *empty_test_data

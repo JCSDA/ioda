@@ -5,8 +5,8 @@ time window:
 
 observations:
 - obs space: &atms_spread_1_space
-    name: ATMS, frame distribution spread 1
-    use data frame container: false
+    name: "ATMS, frame distribution spread 1 (OSDF)"
+    use data frame container: true
     simulated variables: [brightnessTemperature]
     channels: 1-22
     obsdatain:
@@ -22,8 +22,6 @@ observations:
         obsfile: testoutput/iodatest_obsspace_odc_atms_parallel_io.nc4
     distribution:
       name: Identity
-    io pool:
-      reader name: NonoverlappingPool
   test data: &atms_spread_1_test_data
     gnlocs: 68
     gnlocs outside time window: 32
@@ -53,17 +51,9 @@ observations:
       - 1.0e-7
     variables for putget test: []
 
-- obs space:
-    <<: *atms_spread_1_space
-    name: "ATMS, frame distribution spread 1 (OSDF)"
-    distribution:
-      name: Identity
-    use data frame container: true
-  test data: *atms_spread_1_test_data
-
 - obs space: &atms_spread_3_space
-    name: ATMS, frame distribution spread 3
-    use data frame container: false
+    name: "ATMS, frame distribution spread 3 (OSDF)"
+    use data frame container: true
     simulated variables: [brightnessTemperature]
     channels: 1-22
     obsdatain:
@@ -75,8 +65,6 @@ observations:
         frame distribution spread: 3
     distribution:
       name: Identity
-    io pool:
-      reader name: NonoverlappingPool
   test data: &atms_spread_3_test_data
     gnlocs: 68
     gnlocs outside time window: 32
@@ -106,17 +94,9 @@ observations:
       - 1.0e-7
     variables for putget test: []
 
-- obs space:
-    <<: *atms_spread_3_space
-    name: "ATMS, frame distribution spread 3 (OSDF)"
-    distribution:
-      name: Identity
-    use data frame container: true
-  test data: *atms_spread_3_test_data
-
 - obs space: &atms_spread_100_space
-    name: ATMS, frame distribution spread 100
-    use data frame container: false
+    name: "ATMS, frame distribution spread 100 (OSDF)"
+    use data frame container: true
     simulated variables: [brightnessTemperature]
     channels: 1-22
     obsdatain:
@@ -130,8 +110,6 @@ observations:
         frame distribution spread: 100
     distribution:
       name: Identity
-    io pool:
-      reader name: NonoverlappingPool
   test data: &atms_spread_100_test_data
     gnlocs: 68
     gnlocs outside time window: 32
@@ -160,12 +138,3 @@ observations:
     tolerance:
       - 1.0e-7
     variables for putget test: []
-
-- obs space:
-    <<: *atms_spread_100_space
-    name: "ATMS, frame distribution spread 100 (OSDF)"
-    distribution:
-      name: Identity
-    use data frame container: true
-  test data: *atms_spread_100_test_data
-

@@ -1321,6 +1321,7 @@ void ObsSpace::load(const eckit::LocalConfiguration & obsDataInConfig,
         readerParams.engine.value().engineParameters, obs_params_->timeWindow(),
         obs_params_->top_level_.simVars.value().variables(), dist_,
         obsGroupVars,
+        // DEPRECATED(reader pools): remove with the DEPRECATED_READER_POOLS build option
         obs_params_->top_level_.obsDataIn.value().prepType);
 
     std::unique_ptr<IoPool::ReaderPoolBase> readPool =

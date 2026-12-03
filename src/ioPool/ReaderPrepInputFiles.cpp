@@ -23,6 +23,11 @@ static ReaderPoolMaker<ReaderPrepInputFiles> makerReaderPrepInputFiles("PrepInpu
 ReaderPrepInputFiles::ReaderPrepInputFiles(
     const IoPoolParameters & configParams, const ReaderPoolCreationParameters & createParams)
         : ReaderPoolBase(configParams, createParams) {
+    // DEPRECATED(reader pools): remove with the DEPRECATED_READER_POOLS build option
+    oops::Log::warning() << "WARNING: the 'PrepInputFiles' io pool reader is deprecated "
+        "and will be removed. Please move to the OSDF reader (which is the default). "
+        "If you cannot move yet, let the ioda team know that you use it." << std::endl;
+
     // Check that the optional file preparation parameters have been specified.
     if (configParams.prepFileParameters.value() == boost::none) {
         const std::string errMsg = std::string("ReaderPrepInputFiles: Must specify the ") +
