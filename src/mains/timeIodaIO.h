@@ -49,17 +49,17 @@ template <typename MODEL> class TimeIodaIO : public oops::Application {
     oops::Log::debug() << "Observations configuration is:" << obsconf << std::endl;
     ObsSpaces_ obsdb(obsconf, this->getComm(), timeWindow);
 
-    for (std::size_t jj = 0; jj < obsdb.size(); ++jj) {
-      oops::Log::info() << "ObsSpace: " << obsdb[jj].obsname() << std::endl;
-      oops::Log::info() << "  Number of locations: " << obsdb[jj].obsspace().nlocs()
+    for (const auto & ospace : obsdb) {
+      oops::Log::info() << "ObsSpace: " << ospace->obsname() << std::endl;
+      oops::Log::info() << "  Number of locations: " << ospace->obsspace().nlocs()
                         << std::endl;
-      oops::Log::info() << "  Number of variables: " << obsdb[jj].obsspace().nvars()
+      oops::Log::info() << "  Number of variables: " << ospace->obsspace().nvars()
                         << std::endl;
-      oops::Log::info() << "  Number of records: " << obsdb[jj].obsspace().nrecs()
+      oops::Log::info() << "  Number of records: " << ospace->obsspace().nrecs()
                         << std::endl;
 
       // write the output file if "obsdataout" was specified
-      obsdb[jj].save();
+      ospace->save();
     }
   return 0;
   }

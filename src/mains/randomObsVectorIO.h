@@ -55,16 +55,16 @@ class RandomObsVectorIO : public oops::Application {
       groupPrefix = fullConfig.getString("group prefix");
     }
 
-    for (std::size_t jj = 0; jj < obsdb.size(); ++jj) {
-      oops::Log::info() << "ObsSpace: " << obsdb[jj].obsname() << std::endl;
-      oops::Log::info() << "  Number of locations: " << obsdb[jj].obsspace().nlocs()
+    for (const auto & ospace : obsdb) {
+      oops::Log::info() << "ObsSpace: " << ospace->obsname() << std::endl;
+      oops::Log::info() << "  Number of locations: " << ospace->obsspace().nlocs()
                         << std::endl;
-      oops::Log::info() << "  Number of variables: " << obsdb[jj].obsspace().nvars()
+      oops::Log::info() << "  Number of variables: " << ospace->obsspace().nvars()
                         << std::endl;
-      oops::Log::info() << "  Number of records: " << obsdb[jj].obsspace().nrecs()
+      oops::Log::info() << "  Number of records: " << ospace->obsspace().nrecs()
                         << std::endl;
 
-      ioda::ObsSpace & obspace = obsdb[jj].obsspace();
+      ioda::ObsSpace & obspace = ospace->obsspace();
 
       for (int i = 0; i < nfiles; ++i) {
         auto t0 = std::chrono::high_resolution_clock::now();
@@ -85,7 +85,7 @@ class RandomObsVectorIO : public oops::Application {
       }
 
       // Write output file if obsdataout is configured
-      obsdb[jj].save();
+      ospace->save();
     }
 
     return 0;
