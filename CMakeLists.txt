@@ -11,7 +11,7 @@
 cmake_minimum_required( VERSION 3.23 )
 list( APPEND IODA_LANGUAGES CXX Fortran)
 
-project( ioda VERSION 2.12.0 LANGUAGES ${IODA_LANGUAGES} )
+project( ioda VERSION 2.13.0 LANGUAGES ${IODA_LANGUAGES} )
 
 include( FeatureSummary )
 
