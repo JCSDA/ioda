@@ -861,13 +861,11 @@ void saveOsdfToNetcdf(const ObsDataOutParameters & dataOutParams,
   // In all cases, the time communicator rank suffix is appended (when
   // timeCommRank >= 0) so that each time rank writes its own file(s).
   const bool writeMultipleFiles = dataOutParams.writeMultipleFiles.value();
-  const bool multiRankPool = (ioPoolComm.size() > 1);
-  const bool appendPoolRank = writeMultipleFiles && multiRankPool;
-  const bool callSaveToSingleFile = !writeMultipleFiles && multiRankPool;
+  const bool appendPoolRank        = writeMultipleFiles && (ioPoolComm.size() > 1);
   const std::string outputFileName = ioda::Engines::uniquifyFileName(configFileName,
       appendPoolRank, ioPoolComm.rank(), timeCommRank);
 
-  if (callSaveToSingleFile) {
+  if (!appendPoolRank) {
     // Single shared file, written one pool rank at a time in rank order (see the
     // "Single-file write path" section above).
     saveOsdfToNetcdfSingleFile(ioPoolComm, srcOsdf, osdfMetadata, outputFileName);
