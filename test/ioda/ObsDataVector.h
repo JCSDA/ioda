@@ -144,6 +144,10 @@ CASE("ioda/ObsDataVector/printString") {
   testPrint<std::string>("string");
 }
 
+CASE("ioda/ObsDataVector/printStringThreeVariables") {
+  testPrint<std::string>("string three variables");
+}
+
 CASE("ioda/ObsDataVector/printDateTime") {
   testPrint<util::DateTime>("datetime");
 }

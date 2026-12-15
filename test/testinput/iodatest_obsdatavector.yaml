@@ -36,6 +36,16 @@ print:
     expected output: |
       Test assigned_string_variable_1 nlocs = 4, nobs = 4
       Test assigned_string_variable_2 nlocs = 4, nobs = 3
+  # More variables than locations per task, which catches counts that mix up variables and
+  # locations
+  string three variables:
+    variables: [assigned_string_variable_1, assigned_string_variable_2,
+                assigned_datetime_variable_1]
+    group: TestReference
+    expected output: |
+      Test assigned_string_variable_1 nlocs = 4, nobs = 4
+      Test assigned_string_variable_2 nlocs = 4, nobs = 3
+      Test assigned_datetime_variable_1 nlocs = 4, nobs = 4
   datetime:
     variables: [dateTime]
     group: MetaData

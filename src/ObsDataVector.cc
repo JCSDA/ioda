@@ -9,6 +9,7 @@
 
 #include <cmath>
 #include <limits>
+#include <memory>
 #include <ostream>
 #include <string>
 #include <type_traits>
@@ -24,7 +25,6 @@
 
 #include "ioda/distribution/Accumulator.h"
 #include "ioda/distribution/Distribution.h"
-#include "ioda/distribution/DistributionUtils.h"
 #include "ioda/ObsSpace.h"
 #include "ioda/ObsVector.h"
 
@@ -310,14 +310,33 @@ template <typename DATATYPE>
 void printNonnumericObsDataVectorStats(const ObsDataVector<DATATYPE> &obsdatavector,
                                        const ObsSpace &obsdb,
                                        std::ostream & os) {
-  for (size_t jv = 0; jv < obsdatavector.nvars(); ++jv) {
-    int nloc = obsdb.globalNumLocs();
-    // collect nobs on all processors
-    int nobs = globalNumNonMissingObs(*obsdb.distribution(),
-                                      obsdatavector.nvars(), obsdatavector[jv]);
+  const size_t nvars = obsdatavector.nvars();
+  if (nvars == 0) {
+    return;
+  }
+  const size_t nlocs = obsdatavector.nlocs();
+  // One reduction for all variables.
+  std::unique_ptr<Accumulator<std::vector<std::size_t>>> counter =
+      obsdb.distribution()->createAccumulator<std::size_t>(nvars);
+  for (size_t jv = 0; jv < nvars; ++jv) {
+    const std::vector<DATATYPE> &vector = obsdatavector[jv];
+    for (size_t jj = 0; jj < nlocs; ++jj) {
+      if constexpr (std::is_same<DATATYPE, bool>::value) {
+        // bool has no missing value, so every location counts
+        counter->addTerm(jj, jv, 1);
+      } else {
+        if (vector[jj] != util::missingValue<DATATYPE>()) {
+          counter->addTerm(jj, jv, 1);
+        }
+      }
+    }
+  }
+  const std::vector<std::size_t> nobs = counter->computeResult();
 
+  const int nloc = obsdb.globalNumLocs();
+  for (size_t jv = 0; jv < nvars; ++jv) {
     os << obsdb.obsname() << " " << obsdatavector.varnames()[jv] << " nlocs = " << nloc
-       << ", nobs = " << nobs << std::endl;
+       << ", nobs = " << static_cast<int>(nobs[jv]) << std::endl;
   }
 }
 // -----------------------------------------------------------------------------
@@ -333,32 +352,46 @@ void printNumericObsDataVectorStats(const ObsDataVector<DATATYPE> &obsdatavector
                                     const ObsSpace &obsdb,
                                     std::ostream & os) {
   const DATATYPE missing = util::missingValue<DATATYPE>();
-  for (size_t jv = 0; jv < obsdatavector.nvars(); ++jv) {
-    DATATYPE zmin = std::numeric_limits<DATATYPE>::max();
-    DATATYPE zmax = std::numeric_limits<DATATYPE>::lowest();
-    std::unique_ptr<Accumulator<DATATYPE>> accumulator =
-        obsdb.distribution()->createAccumulator<DATATYPE>();
-    int nloc = obsdb.globalNumLocs();
-
+  const size_t nvars = obsdatavector.nvars();
+  if (nvars == 0) {
+    return;
+  }
+  const size_t nlocs = obsdatavector.nlocs();
+  // One reduction per statistic for all variables.
+  std::vector<DATATYPE> zmin(nvars, std::numeric_limits<DATATYPE>::max());
+  std::vector<DATATYPE> zmax(nvars, std::numeric_limits<DATATYPE>::lowest());
+  std::unique_ptr<Accumulator<std::vector<DATATYPE>>> summer =
+      obsdb.distribution()->createAccumulator<DATATYPE>(nvars);
+  std::unique_ptr<Accumulator<std::vector<std::size_t>>> counter =
+      obsdb.distribution()->createAccumulator<std::size_t>(nvars);
+  for (size_t jv = 0; jv < nvars; ++jv) {
     const std::vector<DATATYPE> &vector = obsdatavector[jv];
-    for (size_t jj = 0; jj < obsdatavector.nlocs(); ++jj) {
-      DATATYPE zz = vector.at(jj);
+    for (size_t jj = 0; jj < nlocs; ++jj) {
+      const DATATYPE zz = vector.at(jj);
       if (zz != missing) {
-        if (zz < zmin) zmin = zz;
-        if (zz > zmax) zmax = zz;
-        accumulator->addTerm(jj, zz);
+        if (zz < zmin[jv]) {
+          zmin[jv] = zz;
+        }
+        if (zz > zmax[jv]) {
+          zmax[jv] = zz;
+        }
+        summer->addTerm(jj, jv, zz);
+        counter->addTerm(jj, jv, 1);
       }
     }
-    // collect zmin, zmax, zavg, globalNumNonMissingObs on all processors
-    obsdb.distribution()->min(zmin);
-    obsdb.distribution()->max(zmax);
-    DATATYPE zsum = accumulator->computeResult();
-    int nobs = globalNumNonMissingObs(*obsdb.distribution(), 1, vector);
+  }
+  obsdb.distribution()->min(zmin);
+  obsdb.distribution()->max(zmax);
+  const std::vector<DATATYPE> zsum = summer->computeResult();
+  const std::vector<std::size_t> nobs = counter->computeResult();
 
+  const int nloc = obsdb.globalNumLocs();
+  for (size_t jv = 0; jv < nvars; ++jv) {
+    const int nobsVar = static_cast<int>(nobs[jv]);
     os << std::endl << obsdb.obsname() << " " << obsdatavector.varnames()[jv]
-       << " nlocs = " << nloc << ", nobs = " << nobs;
-    if (nobs > 0) {
-      os << ", min = " << zmin << ", max = " << zmax << ", avg = " << zsum/nobs;
+       << " nlocs = " << nloc << ", nobs = " << nobsVar;
+    if (nobsVar > 0) {
+      os << ", min = " << zmin[jv] << ", max = " << zmax[jv] << ", avg = " << zsum[jv]/nobsVar;
     } else {
       os << " : No observations.";
     }
