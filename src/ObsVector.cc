@@ -10,8 +10,10 @@
 #include <algorithm>
 #include <cmath>
 #include <limits>
+#include <memory>
 #include <string>
 
+#include "ioda/distribution/Accumulator.h"
 #include "ioda/distribution/Distribution.h"
 #include "ioda/distribution/DistributionUtils.h"
 #include "ioda/ObsDataVector.h"
@@ -258,19 +260,19 @@ double ObsVector::dot_product_with(const ObsVector & other) const {
 }
 // -----------------------------------------------------------------------------
 std::vector<double> ObsVector::multivar_dot_product_with(const ObsVector & other) const {
-  std::vector<double> result(nvars_, 0);
-  for (size_t jvar = 0; jvar < nvars_; ++jvar) {
-    // fill vectors for current variable (note: if elements in values_
-    // were distributed as all locs for var1; all locs for var2; etc, we
-    // wouldn't need copies here).
-    std::vector<double> x1(nlocs_);
-    std::vector<double> x2(nlocs_);
-    for (size_t jloc = 0; jloc < nlocs_; ++jloc) {
-      x1[jloc] = values_[jvar + (jloc * nvars_)];
-      x2[jloc] = other.values_[jvar + (jloc*nvars_)];
+  ASSERT(other.values_.size() == values_.size());
+  // One allreduce for all variables.
+  std::unique_ptr<Accumulator<std::vector<double>>> accumulator =
+      obsdb_.distribution()->createAccumulator<double>(nvars_);
+  for (size_t jloc = 0; jloc < nlocs_; ++jloc) {
+    for (size_t jvar = 0; jvar < nvars_; ++jvar) {
+      const size_t ii = jvar + jloc * nvars_;
+      if (values_[ii] != missing_ && other.values_[ii] != missing_) {
+        accumulator->addTerm(jloc, jvar, values_[ii] * other.values_[ii]);
+      }
     }
-    result[jvar] = dotProduct(*obsdb_.distribution(), 1, x1, x2);
   }
+  std::vector<double> result = accumulator->computeResult();
   // Communication between time subwindows is handled at oops level for `dot_product_with`,
   // but is not handled for this method which is used in ufo to compute the bias correction
   // coefficients updates. Handle it here.

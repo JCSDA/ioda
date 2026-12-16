@@ -31,6 +31,7 @@
 #include "oops/util/Logger.h"
 
 #include "ioda/distribution/Distribution.h"
+#include "ioda/distribution/DistributionUtils.h"
 #include "ioda/IodaTrait.h"
 #include "ioda/ObsSpace.h"
 #include "ioda/ObsVector.h"
@@ -307,6 +308,17 @@ void testDotProduct() {
     // test that dot products are consistent (sum of all elements in multivar one
     // is the same as the scalar one)
     EXPECT(oops::is_close(dp1, std::accumulate(dp2.begin(), dp2.end(), 0.0), 1.0e-12));
+    // Check each variable against a scalar dot product.
+    for (size_t jvar = 0; jvar < nvars; ++jvar) {
+      std::vector<double> x1(nlocs);
+      std::vector<double> x2(nlocs);
+      for (size_t jloc = 0; jloc < nlocs; ++jloc) {
+        x1[jloc] = vec1[jvar + jloc * nvars];
+        x2[jloc] = vec2[jvar + jloc * nvars];
+      }
+      const double ref = ioda::dotProduct(*obspace.distribution(), 1, x1, x2);
+      EXPECT(oops::is_close(ref, dp2[jvar], 1.0e-12));
+    }
     // accumulate dot product across all tasks, since different tasks contain
     // dot products for different records
     double dp3_sum = std::accumulate(dp3.begin(), dp3.end(), 0.0);
