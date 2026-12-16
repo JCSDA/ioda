@@ -12,6 +12,7 @@
 #include <limits>
 #include <string>
 
+#include "ioda/distribution/Accumulator.h"
 #include "ioda/distribution/Distribution.h"
 #include "ioda/distribution/DistributionUtils.h"
 #include "ioda/ObsDataVector.h"
@@ -258,25 +259,141 @@ double ObsVector::dot_product_with(const ObsVector & other) const {
 }
 // -----------------------------------------------------------------------------
 std::vector<double> ObsVector::multivar_dot_product_with(const ObsVector & other) const {
-  std::vector<double> result(nvars_, 0);
-  for (size_t jvar = 0; jvar < nvars_; ++jvar) {
-    // fill vectors for current variable (note: if elements in values_
-    // were distributed as all locs for var1; all locs for var2; etc, we
-    // wouldn't need copies here).
-    std::vector<double> x1(nlocs_);
-    std::vector<double> x2(nlocs_);
-    for (size_t jloc = 0; jloc < nlocs_; ++jloc) {
-      x1[jloc] = values_[jvar + (jloc * nvars_)];
-      x2[jloc] = other.values_[jvar + (jloc*nvars_)];
+  ASSERT(other.nvars_ == nvars_);
+  ASSERT(other.nlocs_ == nlocs_);
+
+  const Distribution & dist = *obsdb_.distribution();
+  std::vector<double> result(nvars_, 0.0);
+
+  if (dist.isNonoverlapping()) {
+    // Fast path (RoundRobin): zero virtual calls, unit-stride, OpenMP parallel
+    #pragma omp parallel
+    {
+      std::vector<double> local_sum(nvars_, 0.0);
+      #pragma omp for schedule(static) nowait
+      for (size_t jloc = 0; jloc < nlocs_; ++jloc) {
+        const double * __restrict v1 = &values_[jloc * nvars_];
+        const double * __restrict v2 = &other.values_[jloc * nvars_];
+        for (size_t jvar = 0; jvar < nvars_; ++jvar) {
+          if (v1[jvar] != missing_ && v2[jvar] != missing_) {
+            local_sum[jvar] += v1[jvar] * v2[jvar];
+          }
+        }
+      }
+      #pragma omp critical
+      {
+        for (size_t jvar = 0; jvar < nvars_; ++jvar) {
+          result[jvar] += local_sum[jvar];
+        }
+      }
     }
-    result[jvar] = dotProduct(*obsdb_.distribution(), 1, x1, x2);
+    // Delegate the single vector MPI_Allreduce to NonoverlappingDistributionAccumulator
+    // so comm_ handling matches dist.createAccumulator exactly (even if sub-communicators exist).
+    std::unique_ptr<Accumulator<std::vector<double>>> accumulator =
+        dist.createAccumulator<double>(nvars_);
+    if (nlocs_ > 0) {
+      accumulator->addTerm(0, result);
+    }
+    result = accumulator->computeResult();
+  } else {
+    // General fallback (Halo, InefficientDistribution, ReplicaOf*):
+    // Still 1 vector MPI_Allreduce instead of nvars_ scalar MPI_Allreduces!
+    std::unique_ptr<Accumulator<std::vector<double>>> accumulator =
+        dist.createAccumulator<double>(nvars_);
+    for (size_t jloc = 0; jloc < nlocs_; ++jloc) {
+      const size_t base = jloc * nvars_;
+      for (size_t jvar = 0; jvar < nvars_; ++jvar) {
+        const double x1 = values_[base + jvar];
+        const double x2 = other.values_[base + jvar];
+        if (x1 != missing_ && x2 != missing_) {
+          accumulator->addTerm(jloc, jvar, x1 * x2);
+        }
+      }
+    }
+    result = accumulator->computeResult();
   }
-  // Communication between time subwindows is handled at oops level for `dot_product_with`,
-  // but is not handled for this method which is used in ufo to compute the bias correction
-  // coefficients updates. Handle it here.
-  // TODO(Someone): the time communicator handling needs to only happen at the oops level, the
-  // code here should not handle this at all. The code that calls this method needs refactoring.
-  obsdb_.commTime().allReduceInPlace(result.begin(), result.end(), eckit::mpi::sum());
+
+  if (obsdb_.commTime().size() > 1) {
+    obsdb_.commTime().allReduceInPlace(result.begin(), result.end(), eckit::mpi::sum());
+  }
+  return result;
+}
+
+// -----------------------------------------------------------------------------
+std::vector<double> ObsVector::multivar_dot_products_with(
+    const std::vector<ObsVector> & others) const {
+  const size_t npreds = others.size();
+  if (npreds == 0) return {};
+
+  std::vector<const double *> other_ptrs(npreds);
+  for (size_t jp = 0; jp < npreds; ++jp) {
+    ASSERT(&others[jp].obsdb_ == &obsdb_);
+    ASSERT(others[jp].nvars_ == nvars_);
+    ASSERT(others[jp].nlocs_ == nlocs_);
+    other_ptrs[jp] = others[jp].values_.data();
+  }
+
+  const size_t total_items = npreds * nvars_;
+  const Distribution & dist = *obsdb_.distribution();
+  std::vector<double> result(total_items, 0.0);
+
+  if (dist.isNonoverlapping()) {
+    // Fast path: 1 pass over `this->values_` across all npreds predictors, OpenMP threaded!
+    #pragma omp parallel
+    {
+      std::vector<double> local_sum(total_items, 0.0);
+      #pragma omp for schedule(static) nowait
+      for (size_t jloc = 0; jloc < nlocs_; ++jloc) {
+        const size_t base = jloc * nvars_;
+        const double * __restrict yrow = &values_[base];
+        for (size_t jvar = 0; jvar < nvars_; ++jvar) {
+          const double yval = yrow[jvar];
+          if (yval == missing_) continue;
+          for (size_t jp = 0; jp < npreds; ++jp) {
+            const double pval = other_ptrs[jp][base + jvar];
+            if (pval != missing_) {
+              local_sum[jp * nvars_ + jvar] += pval * yval;
+            }
+          }
+        }
+      }
+      #pragma omp critical
+      {
+        for (size_t idx = 0; idx < total_items; ++idx) {
+          result[idx] += local_sum[idx];
+        }
+      }
+    }
+    std::unique_ptr<Accumulator<std::vector<double>>> accumulator =
+        dist.createAccumulator<double>(total_items);
+    if (nlocs_ > 0) {
+      accumulator->addTerm(0, result);
+    }
+    result = accumulator->computeResult();
+  } else {
+    // General fallback for Halo / Inefficient / Replica distributions:
+    // Still ONE single MPI_Allreduce of (npreds * nvars_) doubles!
+    std::unique_ptr<Accumulator<std::vector<double>>> accumulator =
+        dist.createAccumulator<double>(total_items);
+    for (size_t jloc = 0; jloc < nlocs_; ++jloc) {
+      const size_t base = jloc * nvars_;
+      for (size_t jvar = 0; jvar < nvars_; ++jvar) {
+        const double yval = values_[base + jvar];
+        if (yval == missing_) continue;
+        for (size_t jp = 0; jp < npreds; ++jp) {
+          const double pval = other_ptrs[jp][base + jvar];
+          if (pval != missing_) {
+            accumulator->addTerm(jloc, jp * nvars_ + jvar, pval * yval);
+          }
+        }
+      }
+    }
+    result = accumulator->computeResult();
+  }
+
+  if (obsdb_.commTime().size() > 1) {
+    obsdb_.commTime().allReduceInPlace(result.begin(), result.end(), eckit::mpi::sum());
+  }
   return result;
 }
 // -----------------------------------------------------------------------------

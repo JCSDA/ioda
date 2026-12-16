@@ -82,6 +82,11 @@ class ObsVector : public ObsSpaceAssociated,
   /// variable by variable. Returns a vector of size nvars_.
   std::vector<double> multivar_dot_product_with(const ObsVector & other) const;
 
+  /// Batched channel-wise dot products against multiple predictor ObsVectors:
+  /// returns flat array of size (others.size() * nvars_), laid out as [jpred * nvars_ + jvar],
+  /// using a SINGLE global MPI_Allreduce across all predictors and channels.
+  std::vector<double> multivar_dot_products_with(const std::vector<ObsVector> & others) const;
+
   /// Dot product of this with \p other, for each variable-record combination.
   /// Returns a vector of size recs() * nvars_.
   std::vector<double> multivarrec_dot_product_with(const ObsVector & other) const;
