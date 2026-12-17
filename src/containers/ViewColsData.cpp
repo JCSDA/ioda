@@ -62,9 +62,17 @@ const std::vector<std::shared_ptr<osdf::DataBase>>& osdf::ViewColsData::getDataC
 
 void osdf::ViewColsData::print() {
   if (dataColumns_.size() > 0) {
+    // Widths only affect printing, so they are worked out here rather than stored.
+    std::vector<std::size_t> valueWidths;
+    valueWidths.reserve(dataColumns_.size());
+    for (const std::shared_ptr<DataBase>& data : dataColumns_) {
+      valueWidths.push_back(data->getMaxValueWidth());
+    }
+    const std::vector<std::int32_t> printWidths = columnMetadata_.getPrintWidths(valueWidths);
+
     const std::string maxRowIdString = std::to_string(columnMetadata_.getMaxId());
     const std::int32_t maxRowIdStringSize = static_cast<std::int32_t>(maxRowIdString.size());
-    columnMetadata_.print(funcs_, maxRowIdStringSize);
+    columnMetadata_.print(funcs_, printWidths, maxRowIdStringSize);
     const std::int32_t numColumns = static_cast<std::int32_t>(dataColumns_.size());
     for (std::int64_t rowIndex = 0; rowIndex < static_cast<std::int64_t>(ids_.size()); ++rowIndex) {
       const std::size_t rowIdx = static_cast<std::size_t>(rowIndex);
@@ -74,7 +82,7 @@ void osdf::ViewColsData::print() {
         const std::size_t colIdx = static_cast<std::size_t>(columnIndex);
         oops::Log::info() << consts::kBigSpace <<
           funcs_.padString(dataColumns_.at(colIdx)->getValueStr(rowIndex),
-          columnMetadata_.get(columnIndex).getWidth());
+          printWidths.at(colIdx));
       }
       oops::Log::info() << std::endl;
     }

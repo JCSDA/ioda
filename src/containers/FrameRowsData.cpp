@@ -29,7 +29,6 @@ void osdf::FrameRowsData::configColumns(const std::vector<ColumnMetadatum> cols)
   }
 
   // Note that add throws an exception if column(s) of a given name already exists.
-  std::int32_t numCols = getSizeCols();
   columnMetadata_.add(std::move(cols));
 
   // Fill new columns with missing data if FrameRowsData already contains data rows.
@@ -39,11 +38,8 @@ void osdf::FrameRowsData::configColumns(const std::vector<ColumnMetadatum> cols)
         using T = decltype(typeDiscriminator);
         const std::shared_ptr<DatumBase> datum = funcs_.createDatum(util::missingValue<T>());
         row.insert(datum);
-        const std::int16_t datumSize = static_cast<std::int16_t>(datum->getValueStr().size());
-        this->updateColumnWidth(numCols, datumSize);
       });
     }
-    numCols+=1;
   }
 }
 
@@ -78,11 +74,6 @@ void osdf::FrameRowsData::removeRow(const std::int64_t index) {
 
 void osdf::FrameRowsData::removeRows(const std::vector<bool>& keepRows) {
   osdf::FrameUtils::removeByMask(dataRows_, keepRows);
-}
-
-void osdf::FrameRowsData::updateColumnWidth(const std::int32_t columnIndex,
-                                            const std::int16_t width) {
-  columnMetadata_.updateColumnWidth(columnIndex, width);
 }
 
 const std::int32_t osdf::FrameRowsData::getSizeCols() const {
@@ -187,11 +178,18 @@ void osdf::FrameRowsData::initialise(const std::int64_t sizeRows) {
 
 void osdf::FrameRowsData::print() const {
   if (dataRows_.size() > 0) {
+    // Widths only affect printing, so they are worked out here rather than stored.
+    std::vector<std::size_t> valueWidths(static_cast<std::size_t>(getSizeCols()), 0);
+    for (const DataRow& dataRow : dataRows_) {
+      dataRow.updateMaxValueWidths(valueWidths);
+    }
+    const std::vector<std::int32_t> printWidths = columnMetadata_.getPrintWidths(valueWidths);
+
     const std::string maxRowIdString = std::to_string(columnMetadata_.getMaxId());
     const std::int32_t maxRowIdStringSize = static_cast<std::int32_t>(maxRowIdString.size());
-    columnMetadata_.print(funcs_, maxRowIdStringSize);
+    columnMetadata_.print(funcs_, printWidths, maxRowIdStringSize);
     for (const DataRow& dataRow : dataRows_) {
-      dataRow.print(funcs_, columnMetadata_, maxRowIdStringSize);
+      dataRow.print(funcs_, printWidths, maxRowIdStringSize);
     }
   }
 }

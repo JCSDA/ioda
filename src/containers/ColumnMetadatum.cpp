@@ -15,7 +15,6 @@ osdf::ColumnMetadatum::ColumnMetadatum(const std::string& name, const consts::eD
                                        const consts::ePermissions permission)
     : name_(name),
       unit_(util::missingValue<std::string>()),
-      width_(static_cast<std::int16_t>(name.size())),
       type_(validateType(type)),
       permission_(validatePermission(permission)) {}
 
@@ -24,14 +23,12 @@ osdf::ColumnMetadatum::ColumnMetadatum(const std::string& name, const std::strin
                                        const consts::ePermissions permission)
     : name_(name),
       unit_(unit),
-      width_(static_cast<std::int16_t>(name.size())),
       type_(validateType(type)),
       permission_(validatePermission(permission)) {}
 
 osdf::ColumnMetadatum::ColumnMetadatum(const std::string& name, const consts::eDataTypes type)
     : name_(name),
       unit_(util::missingValue<std::string>()),
-      width_(static_cast<std::int16_t>(name.size())),
       type_(validateType(type)),
       permission_(consts::eReadWrite) {}
 
@@ -39,7 +36,6 @@ osdf::ColumnMetadatum::ColumnMetadatum(const std::string& name, const std::strin
                                        const consts::eDataTypes type)
     : name_(name),
       unit_(unit),
-      width_(static_cast<std::int16_t>(name.size())),
       type_(validateType(type)),
       permission_(consts::eReadWrite) {}
 
@@ -51,20 +47,12 @@ const std::string& osdf::ColumnMetadatum::getUnit() const {
   return unit_;
 }
 
-const std::int16_t osdf::ColumnMetadatum::getWidth() const {
-  return width_;
-}
-
 const osdf::consts::eDataTypes osdf::ColumnMetadatum::getType() const {
   return type_;
 }
 
 const osdf::consts::ePermissions osdf::ColumnMetadatum::getPermission() const {
   return permission_;
-}
-
-void osdf::ColumnMetadatum::setWidth(const std::int16_t width) {
-  width_ = width;
 }
 
 void osdf::ColumnMetadatum::setUnit(const std::string& unit) {

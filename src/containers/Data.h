@@ -37,6 +37,8 @@ class Data : public DataBase {
 
   const std::string getValueStr(const std::int64_t) const;
 
+  std::size_t getMaxValueWidth() const override;
+
   void setValue(const std::int64_t rowIndex, const T value) {
     values_.at(static_cast<std::size_t>(rowIndex)) = value;
   }

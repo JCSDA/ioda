@@ -352,11 +352,7 @@ void osdf::FrameCols::appendNewColumn(const std::string& name, const std::vector
     throw eckit::BadParameter(errMsg, Here());
   }
   const std::shared_ptr<DataBase> data = funcs_.createData(values);
-  const std::int32_t columnIndex = data_.getSizeCols();
   data_.appendNewColumn(data, name, type, unit);
-  if (data_.getSizeRows() > 0) {
-    data_.updateColumnWidth(columnIndex, funcs_.getSize<T>(data));
-  }
   notify();
 }
 

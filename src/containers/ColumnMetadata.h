@@ -8,6 +8,7 @@
 #ifndef CONTAINERS_COLUMNMETADATA_H_
 #define CONTAINERS_COLUMNMETADATA_H_
 
+#include <cstddef>
 #include <cstdint>
 #include <string>
 #include <unordered_map>
@@ -33,7 +34,6 @@ class ColumnMetadata {
 
   void resetMaxId();
   void updateMaxId(const std::int64_t);
-  void updateColumnWidth(const std::int32_t, const std::int16_t);
   void updateColumnUnit(const std::int32_t, const std::string&);
   void remove(const std::int32_t);
 
@@ -43,13 +43,19 @@ class ColumnMetadata {
   const std::string& getName(const std::int32_t) const;
   const std::string& getUnit(const std::int32_t) const;
   const consts::eDataTypes getType(const std::int32_t) const;
-  const std::int16_t getWidth(const std::int32_t index) const;
   const consts::ePermissions getPermission(const std::int32_t) const;
   const std::int32_t getIndex(const std::string&) const;
   const std::int32_t getSizeCols() const;
   const std::int64_t getMaxId() const;
 
-  void print(const Functions&, const std::int32_t) const;
+  /// \brief Get the printing width of each column
+  /// The length of the longest value or the column-name, whichever is greater.
+  /// Throws if the number of value widths differs from the number of columns.
+  /// These values are not stored as they are only used in printing.
+  /// \param The length of the longest printed value in each column.
+  std::vector<std::int32_t> getPrintWidths(const std::vector<std::size_t>&) const;
+
+  void print(const Functions&, const std::vector<std::int32_t>&, const std::int32_t) const;
   void clear();
 
   static std::size_t bufrSize(const ColumnMetadata &);

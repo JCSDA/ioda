@@ -432,20 +432,13 @@ void osdf::FrameRows::appendNewColumn(const std::string& name, const std::vector
     throw eckit::BadParameter(errMsg, Here());
   }
 
-  const std::int32_t columnIndex = data_.getSizeCols();
   data_.appendNewColumn(name, type, unit);
   std::int64_t rowIndex = 0;
   for (const T& value : values) {
     DataRow& dataRow = data_.getDataRow(rowIndex);
     const std::shared_ptr<DatumBase> datum = funcs_.createDatum(value);
     dataRow.insert(datum);
-    // Estimate the column (print) width from the first value only, as FrameCols does. Formatting
-    // every value is expensive and the width only affects print().
-    if (rowIndex == 0) {
-      const std::int16_t datumSize = static_cast<std::int16_t>(datum->getValueStr().size());
-      data_.updateColumnWidth(columnIndex, datumSize);
-    }
-    rowIndex++;
+    ++rowIndex;
   }
   notify();
 }

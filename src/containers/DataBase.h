@@ -8,6 +8,7 @@
 #ifndef CONTAINERS_DATABASE_H_
 #define CONTAINERS_DATABASE_H_
 
+#include <cstddef>
 #include <cstdint>
 #include <string>
 #include "ioda/containers/Constants.h"
@@ -25,6 +26,9 @@ class DataBase {
   DataBase& operator=(const DataBase&) = delete;
 
   virtual const std::string getValueStr(const std::int64_t) const = 0;
+
+  /// \brief The length of the longest string returned by getValueStr over all values (0 if empty).
+  virtual std::size_t getMaxValueWidth() const = 0;
 
   const consts::eDataTypes getType() const {
     return type_;

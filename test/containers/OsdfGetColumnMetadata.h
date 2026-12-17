@@ -7,6 +7,7 @@
 
 #pragma once
 
+#include <limits>
 #include <string>
 #include <vector>
 
@@ -47,21 +48,23 @@ void testGetColumnMetadata() {
     EXPECT_EQUAL(newColumnMetadata.getUnit(index), units[index]);
     EXPECT_EQUAL(newColumnMetadata.getType(index), types[index]);
     EXPECT_EQUAL(newColumnMetadata.getPermission(index), permissions[index]);
-    EXPECT_EQUAL(newColumnMetadata.getWidth(index),
-                 static_cast<std::int16_t>(newColumnMetadata.getName(index).size()));
     EXPECT_EQUAL(newColumnMetadata.getIndex(names[index]), index);
   }
 
-  // Updating to smaller width should fail
-  newColumnMetadata.updateColumnWidth(0, 0);
-  EXPECT_EQUAL(newColumnMetadata.getWidth(0),
-               static_cast<std::int16_t>(newColumnMetadata.getName(0).size()));
+  // Print widths are never narrower than the column names, and widen to fit the values.
+  std::vector<std::size_t> valueWidths(numMetadatum, 0);
+  valueWidths[0] = newColumnMetadata.getName(0).size() + 2;
+  std::vector<std::int32_t> printWidths = newColumnMetadata.getPrintWidths(valueWidths);
+  EXPECT_EQUAL(printWidths[0], static_cast<std::int32_t>(newColumnMetadata.getName(0).size()) + 2);
+  EXPECT_EQUAL(printWidths[1], static_cast<std::int32_t>(newColumnMetadata.getName(1).size()));
+  EXPECT_EQUAL(printWidths[2], static_cast<std::int32_t>(newColumnMetadata.getName(2).size()));
 
-  // Updating to bigger width should succeed
-  newColumnMetadata.updateColumnWidth(0,
-    static_cast<std::int16_t>(newColumnMetadata.getName(0).size())+2);
-  EXPECT_EQUAL(newColumnMetadata.getWidth(0),
-               static_cast<std::int16_t>(newColumnMetadata.getName(0).size())+2);
+  // Widths too large for the width type are clamped rather than wrapped
+  valueWidths[0] = static_cast<std::size_t>(std::numeric_limits<std::int32_t>::max()) + 10;
+  EXPECT_EQUAL(newColumnMetadata.getPrintWidths(valueWidths)[0],
+               std::numeric_limits<std::int32_t>::max());
+
+  EXPECT_THROWS_AS(newColumnMetadata.getPrintWidths({}), eckit::BadParameter);
 
   // Should be able to overwrite column unit
   newColumnMetadata.updateColumnUnit(0, "Celsius");

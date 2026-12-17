@@ -8,12 +8,16 @@
 #pragma once
 
 #include <memory>
+#include <stdexcept>
 #include <string>
 #include <vector>
 
 #define ECKIT_TESTING_SELF_REGISTER_CASES 0
 
 #include "ioda/containers/CreateIFrame.h"
+#include "ioda/containers/Data.h"
+#include "ioda/containers/DataRow.h"
+#include "ioda/containers/Datum.h"
 #include "ioda/containers/FrameCols.h"
 #include "ioda/containers/FrameRows.h"
 #include "ioda/test/containers/OsdfTestUtils.h"
@@ -117,6 +121,26 @@ void testOsdfGetDataEmpty() {
   testOsdfGetDataEmptyFrame("FrameCols");
 }
 
+// Max value widths are what column alignment is based on when printing
+void testOsdfMaxValueWidths() {
+  EXPECT_EQUAL(osdf::Data<int>(std::vector<int>{7, -1234, 56}).getMaxValueWidth(), 5);
+  EXPECT_EQUAL(osdf::Data<char>(std::vector<char>{'a', 'b'}).getMaxValueWidth(), 1);
+  EXPECT_EQUAL(osdf::Data<std::string>(std::vector<std::string>{"a", "abcd", ""})
+                 .getMaxValueWidth(), 4);
+  EXPECT_EQUAL(osdf::Data<int>(std::vector<int>{}).getMaxValueWidth(), 0);
+
+  osdf::DataRow row(0);
+  row.insert(std::make_shared<osdf::Datum<int>>(12345));
+  row.insert(std::make_shared<osdf::Datum<std::string>>(std::string("ab")));
+  std::vector<std::size_t> widths = {3, 7};
+  row.updateMaxValueWidths(widths);
+  EXPECT_EQUAL(widths[0], 5);  // increased
+  EXPECT_EQUAL(widths[1], 7);  // never decreased
+
+  std::vector<std::size_t> tooFewWidths(1, 0);
+  EXPECT_THROWS_AS(row.updateMaxValueWidths(tooFewWidths), std::out_of_range);
+}
+
 // -----------------------------------------------------------------------------
 class OsdfGetData : public oops::Test {
  public:
@@ -131,6 +155,7 @@ class OsdfGetData : public oops::Test {
 
     ts.emplace_back(CASE("ioda/OsdfGetData/tetOsdfGetData") { testOsdfGetData(); });
     ts.emplace_back(CASE("ioda/OsdfGetData/tetOsdfGetDataEmpty") { testOsdfGetDataEmpty(); });
+    ts.emplace_back(CASE("ioda/OsdfGetData/testOsdfMaxValueWidths") { testOsdfMaxValueWidths(); });
   }
 
   void clear() const override {}

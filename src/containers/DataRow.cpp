@@ -7,9 +7,9 @@
 
 #include "ioda/containers/DataRow.h"
 
+#include <algorithm>
 #include <string>
 
-#include "ioda/containers/ColumnMetadata.h"
 #include "ioda/containers/Constants.h"
 #include "ioda/containers/Functions.h"
 #include "oops/util/Logger.h"
@@ -38,14 +38,19 @@ void osdf::DataRow::remove(const std::int32_t index) {
   dataColumns_.erase(std::next(dataColumns_.begin(), index));
 }
 
-void osdf::DataRow::print(const Functions& funcs, const ColumnMetadata& columnMetadata,
+void osdf::DataRow::updateMaxValueWidths(std::vector<std::size_t>& maxWidths) const {
+  for (std::size_t columnIndex = 0; columnIndex < dataColumns_.size(); ++columnIndex) {
+    std::size_t& maxWidth = maxWidths.at(columnIndex);
+    maxWidth = std::max(maxWidth, dataColumns_[columnIndex]->getValueStr().size());
+  }
+}
+
+void osdf::DataRow::print(const Functions& funcs, const std::vector<std::int32_t>& printWidths,
                           const std::int32_t rowStringSize) const {
   oops::Log::info() << funcs.padString(std::to_string(id_), rowStringSize);
-  std::int32_t columnIndex = 0;
-  for (const std::shared_ptr<DatumBase>& datum : dataColumns_) {
+  for (std::size_t columnIndex = 0; columnIndex < dataColumns_.size(); ++columnIndex) {
     oops::Log::info() << consts::kBigSpace <<
-        funcs.padString(datum->getValueStr(), columnMetadata.get(columnIndex).getWidth());
-    columnIndex++;
+        funcs.padString(dataColumns_[columnIndex]->getValueStr(), printWidths.at(columnIndex));
   }
   oops::Log::info() << std::endl;
 }

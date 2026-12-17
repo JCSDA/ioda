@@ -8,7 +8,6 @@
 #ifndef CONTAINERS_COLUMNMETADATUM_H_
 #define CONTAINERS_COLUMNMETADATUM_H_
 
-#include <cstdint>
 #include <string>
 #include "ioda/containers/Constants.h"
 
@@ -30,11 +29,9 @@ class ColumnMetadatum {
 
   const std::string& getName() const;
   const std::string& getUnit() const;
-  const std::int16_t getWidth() const;
   const consts::eDataTypes getType() const;
   const consts::ePermissions getPermission() const;
 
-  void setWidth(const std::int16_t);
   void setUnit(const std::string&);
 
  private:
@@ -43,7 +40,6 @@ class ColumnMetadatum {
 
   std::string name_;
   std::string unit_;
-  std::int16_t width_;
   consts::eDataTypes type_;
   consts::ePermissions permission_;
 };

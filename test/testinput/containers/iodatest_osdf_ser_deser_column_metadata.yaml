@@ -19,8 +19,8 @@ test cases:
       type: "char"
       units: "charUnits"
     expected values:
-      buffer size: 192
-      bytes written: 291
+      buffer size: 182
+      bytes written: 266
   - name: "7 columns"
     osdf columns:
     - name: "MetaData/intVariable"
@@ -45,5 +45,5 @@ test cases:
       type: "float"
       units: "floatUnits"
     expected values:
-      buffer size: 274
-      bytes written: 415
+      buffer size: 260
+      bytes written: 380

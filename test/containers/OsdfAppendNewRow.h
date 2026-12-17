@@ -8,13 +8,11 @@
 #pragma once
 
 #include <cstdint>
-#include <memory>
 #include <string>
 #include <vector>
 
 #define ECKIT_TESTING_SELF_REGISTER_CASES 0
 
-#include "ioda/containers/CreateIFrame.h"
 #include "ioda/containers/FrameCols.h"
 #include "ioda/containers/FrameRows.h"
 #include "ioda/test/containers/OsdfTestUtils.h"
@@ -47,9 +45,6 @@ void testOsdfAppendNewRowFrame(const std::vector<eckit::LocalConfiguration>& osd
   std::vector<std::string> columnTypesFrame;
   populateFrame(osdfConfig, testFrame, columnNamesFrame, columnTypesFrame);
 
-  // Store column metadata
-  osdf::ColumnMetadata testFrameColumnMetadata = testFrame.getData().getColumnMetadata();
-
   // Test pass if adding in correct format
   std::size_t numRows = testFrame.numRows();
   std::size_t maxId   = testFrame.getData().getMaxId();
@@ -63,24 +58,6 @@ void testOsdfAppendNewRowFrame(const std::vector<eckit::LocalConfiguration>& osd
   populateFrame(testRowConfig, refFrame, columnNamesFrame, columnTypesFrame);
   testCompareTwoDataRows(testFrame.getData().getDataRow(maxId + 1),
                          refFrame.getData().getDataRow(0), 0, tolerance);
-
-  // Check if appendnewrow correctly updates widths when column in new row is wider
-  osdf::ColumnMetadata refFrameColumnMetadata = refFrame.getData().getColumnMetadata();
-  osdf::ColumnMetadata updatedTestFrameColumnMetadata = testFrame.getData().getColumnMetadata();
-
-  for (size_t index = 0; index < testFrame.numCols(); ++index) {
-    oops::Log::error() << "Checking width of column: " << testFrame.getData().getName(index)
-                       << std::endl;
-    int16_t refColumnWidth = refFrameColumnMetadata.getWidth(index);
-    int16_t initialColumnWidth = testFrameColumnMetadata.getWidth(index);
-    int16_t updatedColumnWidth = updatedTestFrameColumnMetadata.getWidth(index);
-
-    if (refColumnWidth > initialColumnWidth) {
-      EXPECT_EQUAL(refColumnWidth, updatedColumnWidth);
-    } else {
-      EXPECT_EQUAL(initialColumnWidth, updatedColumnWidth);
-    }
-  }
 
   // Throw if data types don't match
   EXPECT_THROWS_AS(testFrame.appendNewRow(-25.6568f, "00010", 1710460270, 11, 'd'),

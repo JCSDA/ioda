@@ -66,8 +66,7 @@ class FrameColsData : public IFrameData, public IColsData {
   /// is assumed to have the same columns (names, types and order) as this container; the
   /// caller is responsible for validating this (with a call to ValidateColumnMetadata), and the
   /// source must not be this container.
-  /// New rows get ids following on from the current maximum id. Column widths are taken as the
-  /// larger of the two containers' widths rather than being recomputed from every value.
+  /// New rows get ids following on from the current maximum id.
   /// \param The source container.
   void appendRows(const FrameColsData&);
 
@@ -98,11 +97,6 @@ class FrameColsData : public IFrameData, public IColsData {
   /// has to maintain this outside of each data row.
   /// \param The new, highest ID.
   void updateMaxId(const std::int64_t);
-
-  /// \brief Used to adapt the outputting of whitespace for column alignment when printing.
-  /// \param Column index.
-  /// \param Updated width value.
-  void updateColumnWidth(const std::int32_t, const std::int16_t);
 
   const std::int32_t getSizeCols() const override;
   const std::int64_t getSizeRows() const override;

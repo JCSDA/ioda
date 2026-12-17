@@ -282,23 +282,6 @@ template void osdf::FunctionsCols::clearData<float>(std::shared_ptr<DataBase>&) 
 template void osdf::FunctionsCols::clearData<char>(std::shared_ptr<DataBase>&) const;
 template void osdf::FunctionsCols::clearData<std::string>(std::shared_ptr<DataBase>&) const;
 
-template<typename T> const std::int16_t osdf::FunctionsCols::getSize(
-    const std::shared_ptr<DataBase>& data, const std::int64_t index) const {
-  std::shared_ptr<Data<T>> dataType = std::static_pointer_cast<Data<T>>(data);
-  return static_cast<std::int16_t>(dataType->getValueStr(index).size());
-}
-
-template const std::int16_t osdf::FunctionsCols::getSize<int>(
-         const std::shared_ptr<DataBase>&, const std::int64_t) const;
-template const std::int16_t osdf::FunctionsCols::getSize<std::int64_t>(
-         const std::shared_ptr<DataBase>&, const std::int64_t) const;
-template const std::int16_t osdf::FunctionsCols::getSize<float>(
-         const std::shared_ptr<DataBase>&, const std::int64_t) const;
-template const std::int16_t osdf::FunctionsCols::getSize<char>(
-         const std::shared_ptr<DataBase>&, const std::int64_t) const;
-template const std::int16_t osdf::FunctionsCols::getSize<std::string>(
-         const std::shared_ptr<DataBase>&, const std::int64_t) const;
-
 template<typename T> bool osdf::FunctionsCols::hasData(
                      const std::shared_ptr<DataBase>& data) const {
   std::shared_ptr<Data<T>> dataType = std::static_pointer_cast<Data<T>>(data);

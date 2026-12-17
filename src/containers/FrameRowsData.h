@@ -87,11 +87,6 @@ class FrameRowsData : public IFrameData  {
   /// \param Mask with one entry per row; row i is kept iff the entry is true.
   void removeRows(const std::vector<bool>&);
 
-  /// \brief Used to adapt the outputting of whitespace for column alignment when printing.
-  /// \param Column index.
-  /// \param Updated width value.
-  void updateColumnWidth(const std::int32_t, const std::int16_t);
-
   const std::int32_t getSizeCols() const override;
   const std::int64_t getSizeRows() const override;
   const std::int64_t getMaxId() const override;

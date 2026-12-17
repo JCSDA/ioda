@@ -7,6 +7,8 @@
 
 #include "ioda/containers/ColumnMetadata.h"
 
+#include <algorithm>
+#include <limits>
 #include <stdexcept>
 #include <string>
 
@@ -74,14 +76,6 @@ void osdf::ColumnMetadata::updateMaxId(const std::int64_t id) {
   }
 }
 
-void osdf::ColumnMetadata::updateColumnWidth(const std::int32_t index,
-                                             const std::int16_t valueWidth) {
-  const std::int16_t currentWidth = columnMetadata_.at(static_cast<std::size_t>(index)).getWidth();
-  if (valueWidth > currentWidth) {
-    columnMetadata_.at(static_cast<std::size_t>(index)).setWidth(valueWidth);
-  }
-}
-
 void osdf::ColumnMetadata::updateColumnUnit(const std::int32_t index,
                                             const std::string& valueUnit) {
   columnMetadata_.at(static_cast<std::size_t>(index)).setUnit(valueUnit);
@@ -116,7 +110,6 @@ void osdf::ColumnMetadata::remove(const std::int32_t index) {
 /// where the discrepancy occurs (name, unit, type).
 /// Permissions are compared in a separate function as there are scenarios (e.g. appending)
 /// where the above quantities must match, but permissions may not.
-/// We do not compare widths, since this depends on the column contents.
 void osdf::ColumnMetadata::validateColumnMetadata(
   const osdf::ColumnMetadata& srcColumnMetadata) const {
   const std::int32_t numParams = this->getSizeCols();
@@ -228,15 +221,6 @@ const osdf::consts::eDataTypes osdf::ColumnMetadata::getType(const std::int32_t 
   return columnMetadata_.at(static_cast<std::size_t>(index)).getType();
 }
 
-const std::int16_t osdf::ColumnMetadata::getWidth(const std::int32_t index) const {
-  if (index < 0 || index >= static_cast<std::int32_t>(columnMetadata_.size())) {
-    const std::string errMsg = std::string("Error: Column index ") + std::to_string(index)
-                               + std::string(" is out of bounds.");
-    throw eckit::OutOfRange(errMsg, Here());
-  }
-  return columnMetadata_.at(static_cast<std::size_t>(index)).getWidth();
-}
-
 const osdf::consts::ePermissions osdf::ColumnMetadata::getPermission(
   const std::int32_t index) const {
   if (index < 0 || index >= static_cast<std::int32_t>(columnMetadata_.size())) {
@@ -263,12 +247,33 @@ const std::int32_t osdf::ColumnMetadata::getSizeCols() const {
 
 const std::int64_t osdf::ColumnMetadata::getMaxId() const { return maxId_; }
 
-void osdf::ColumnMetadata::print(const Functions& funcs, const std::int32_t rowStringSize) const {
+std::vector<std::int32_t> osdf::ColumnMetadata::getPrintWidths(
+  const std::vector<std::size_t>& valueWidths) const {
+  if (valueWidths.size() != columnMetadata_.size()) {
+    const std::string errMsg = std::string("ERROR: Number of value widths (")
+                               + std::to_string(valueWidths.size())
+                               + std::string(") does not match the number of columns (")
+                               + std::to_string(columnMetadata_.size()) + std::string(").");
+    throw eckit::BadParameter(errMsg, Here());
+  }
+
+  const std::size_t maxWidth = std::numeric_limits<std::int32_t>::max();
+  std::vector<std::int32_t> printWidths;
+  printWidths.reserve(columnMetadata_.size());
+  for (std::size_t index = 0; index < columnMetadata_.size(); ++index) {
+    const std::size_t width = std::max(columnMetadata_[index].getName().size(), valueWidths[index]);
+    printWidths.push_back(static_cast<std::int32_t>(std::min(width, maxWidth)));
+  }
+  return printWidths;
+}
+
+void osdf::ColumnMetadata::print(const Functions& funcs,
+                                 const std::vector<std::int32_t>& printWidths,
+                                 const std::int32_t rowStringSize) const {
   oops::Log::info() << funcs.padString(consts::kSpace, rowStringSize) << consts::kBigSpace;
-  for (const ColumnMetadatum& columnMetadatum : columnMetadata_) {
-    const std::string name   = columnMetadatum.getName();
-    const std::int16_t width = columnMetadatum.getWidth();
-    oops::Log::info() << funcs.padString(name, width) << consts::kBigSpace;
+  for (std::size_t index = 0; index < columnMetadata_.size(); ++index) {
+    oops::Log::info() << funcs.padString(columnMetadata_[index].getName(), printWidths.at(index))
+                      << consts::kBigSpace;
   }
   oops::Log::info() << std::endl;
 }
@@ -291,7 +296,6 @@ std::size_t osdf::ColumnMetadata::serialize(eckit::Buffer & bufr,
   //      vector entries, each containing:
   //        string  - name
   //        string  - unit
-  //        int16_t - width
   //        int8_t  - type
   //        int8_t  - permission
   //
@@ -305,7 +309,6 @@ std::size_t osdf::ColumnMetadata::serialize(eckit::Buffer & bufr,
   for (const ColumnMetadatum & col : columnMetadata.columnMetadata_) {
     memStream << col.getName();
     memStream << col.getUnit();
-    memStream << col.getWidth();
     memStream << col.getType();
     memStream << col.getPermission();
   }
@@ -329,18 +332,15 @@ std::vector<osdf::ColumnMetadatum> osdf::ColumnMetadata::deserialize(eckit::Buff
   for (std::size_t i = 0; i < numCols; ++i) {
     std::string name;
     std::string unit;
-    std::int16_t width;
     int type_c;
     int permission_c;
     memStream >> name;
     memStream >> unit;
-    memStream >> width;
     memStream >> type_c;
     memStream >> permission_c;
     const consts::eDataTypes type = static_cast<consts::eDataTypes>(type_c);
     const consts::ePermissions permission = static_cast<consts::ePermissions>(permission_c);
     ColumnMetadatum col(name, unit, type, permission);
-    col.setWidth(width);
     columnMetadata.push_back(col);
   }
 
@@ -357,7 +357,6 @@ std::size_t osdf::ColumnMetadata::bufrSize(const ColumnMetadata & columnMetadata
   for (const ColumnMetadatum & col : columnMetadata.columnMetadata_) {
     numBytes += col.getName().size();
     numBytes += col.getUnit().size();
-    numBytes += sizeof(std::int16_t);  // width_
     numBytes += sizeof(consts::eDataTypes);   // type_
     numBytes += sizeof(consts::ePermissions);   // permission_
   }

@@ -7,6 +7,7 @@
 
 #include "ioda/containers/Data.h"
 
+#include <algorithm>
 #include <cstdint>
 
 #include "ioda/containers/Constants.h"
@@ -39,4 +40,28 @@ const std::string osdf::Data<std::string>::getValueStr(const std::int64_t rowInd
 template<>
 const std::string osdf::Data<char>::getValueStr(const std::int64_t rowIndex) const {
   return std::string(1, values_.at(static_cast<std::size_t>(rowIndex)));
+}
+
+template<class T>
+std::size_t osdf::Data<T>::getMaxValueWidth() const {
+  std::size_t maxWidth = 0;
+  for (std::size_t index = 0; index < values_.size(); ++index) {
+    maxWidth = std::max(maxWidth, getValueStr(static_cast<std::int64_t>(index)).size());
+  }
+  return maxWidth;
+}
+
+template std::size_t osdf::Data<int>::getMaxValueWidth() const;
+template std::size_t osdf::Data<std::int64_t>::getMaxValueWidth() const;
+template std::size_t osdf::Data<float>::getMaxValueWidth() const;
+template std::size_t osdf::Data<char>::getMaxValueWidth() const;
+
+// Avoids copying every string just to measure it.
+template<>
+std::size_t osdf::Data<std::string>::getMaxValueWidth() const {
+  std::size_t maxWidth = 0;
+  for (const std::string& value : values_) {
+    maxWidth = std::max(maxWidth, value.size());
+  }
+  return maxWidth;
 }

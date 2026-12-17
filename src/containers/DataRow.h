@@ -8,6 +8,7 @@
 #ifndef CONTAINERS_DATAROW_H_
 #define CONTAINERS_DATAROW_H_
 
+#include <cstddef>
 #include <cstdint>
 #include <memory>
 #include <vector>
@@ -16,7 +17,6 @@
 
 namespace osdf {
 class Functions;
-class ColumnMetadata;
 
 class DataRow {
  public:
@@ -33,7 +33,14 @@ class DataRow {
   void insert(const std::shared_ptr<DatumBase>&);
   void remove(const std::int32_t);
 
-  void print(const Functions&, const ColumnMetadata&, const std::int32_t) const;
+  /// \brief Set the i-th entry of the input vector to the printed width of the
+  /// i-th value in this row, if the width is larger than the entry's current value.
+  /// Throws if the row has more columns than the vector has entries.
+  void updateMaxValueWidths(std::vector<std::size_t>&) const;
+
+  /// \param The functions object, the column print widths (see ColumnMetadata::getPrintWidths),
+  /// and the width of the row ID column.
+  void print(const Functions&, const std::vector<std::int32_t>&, const std::int32_t) const;
   void clear();
 
  private:

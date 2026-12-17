@@ -63,10 +63,7 @@ void osdf::FrameColsData::appendNewRow(const DataRow& newRow) {
 
   for (std::int32_t columnIndex = 0; columnIndex < newRow.getSize(); ++columnIndex) {
     const std::shared_ptr<DatumBase>& datum = newRow.getColumn(columnIndex);
-    const std::int16_t datumSize = static_cast<std::int16_t>(datum->getValueStr().size());
     std::shared_ptr<DataBase>& data = dataColumns_.at(static_cast<std::size_t>(columnIndex));
-
-    columnMetadata_.updateColumnWidth(columnIndex, datumSize);
 
     osdf::FrameUtils::callWithSupportedType(
       datum->getType(),
@@ -91,7 +88,6 @@ void osdf::FrameColsData::appendRows(const FrameColsData& src) {
   }
   columnMetadata_.updateMaxId(firstId + numNewRows - 1);
 
-  const ColumnMetadata& srcColumnMetadata = src.getColumnMetadata();
   for (std::int32_t columnIndex = 0; columnIndex < getSizeCols(); ++columnIndex) {
     const std::shared_ptr<DataBase>& destData = getDataColumn(columnIndex);
     const std::shared_ptr<DataBase>& srcData = src.getDataColumn(columnIndex);
@@ -104,7 +100,6 @@ void osdf::FrameColsData::appendRows(const FrameColsData& src) {
           std::static_pointer_cast<const Data<T>>(srcData)->getValues();
         destValues.insert(destValues.end(), srcValues.begin(), srcValues.end());
       });
-    columnMetadata_.updateColumnWidth(columnIndex, srcColumnMetadata.getWidth(columnIndex));
   }
 }
 
@@ -124,11 +119,6 @@ void osdf::FrameColsData::removeColumn(const std::int32_t index) {
 
 void osdf::FrameColsData::updateMaxId(const std::int64_t id) {
   columnMetadata_.updateMaxId(id);
-}
-
-void osdf::FrameColsData::updateColumnWidth(const std::int32_t columnIndex,
-                                            const std::int16_t width) {
-  columnMetadata_.updateColumnWidth(columnIndex, width);
 }
 
 void osdf::FrameColsData::removeRow(const std::int64_t index) {
@@ -285,9 +275,17 @@ void osdf::FrameColsData::initialise(const std::int64_t sizeRows) {
 
 void osdf::FrameColsData::print() const {
   if (dataColumns_.size() > 0) {
+    // Widths only affect printing, so they are worked out here rather than stored.
+    std::vector<std::size_t> valueWidths;
+    valueWidths.reserve(dataColumns_.size());
+    for (const std::shared_ptr<DataBase>& data : dataColumns_) {
+      valueWidths.push_back(data->getMaxValueWidth());
+    }
+    const std::vector<std::int32_t> printWidths = columnMetadata_.getPrintWidths(valueWidths);
+
     const std::string maxRowIdString = std::to_string(columnMetadata_.getMaxId());
     const std::int32_t maxRowIdStringSize = static_cast<std::int32_t>(maxRowIdString.size());
-    columnMetadata_.print(funcs_, maxRowIdStringSize);
+    columnMetadata_.print(funcs_, printWidths, maxRowIdStringSize);
     const std::int32_t numColumns = static_cast<std::int32_t>(dataColumns_.size());
     for (std::int64_t rowIndex = 0; rowIndex < static_cast<std::int64_t>(ids_.size()); ++rowIndex) {
       const std::size_t rowIdx = static_cast<std::size_t>(rowIndex);
@@ -297,7 +295,7 @@ void osdf::FrameColsData::print() const {
         const std::size_t colIdx = static_cast<std::size_t>(columnIndex);
         oops::Log::info() << consts::kBigSpace <<
           funcs_.padString(dataColumns_.at(colIdx)->getValueStr(rowIndex),
-          columnMetadata_.get(columnIndex).getWidth());
+          printWidths.at(colIdx));
       }
       oops::Log::info() << std::endl;
     }
