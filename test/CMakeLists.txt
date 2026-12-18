@@ -570,12 +570,40 @@ ecbuild_add_test( TARGET  ioda_reader_distribute_select_rank_4
                   ARGS    "testinput/reader/iodatest_reader_distribute_select_rank.yaml"
                   )
 
+ecbuild_add_test( TARGET  ioda_reader_build_exchange_plan
+                  SOURCES mains/reader/TestOsdfRowExchangePlan.cc
+                  ARGS    "testinput/containers/iodatest_osdf_dummy_config.yaml"
+                  LIBS  ioda_test
+                  )
+
+foreach( NTASKS 2 3 4 )
+  ecbuild_add_test( TARGET  ioda_reader_build_exchange_plan_${NTASKS}
+                    MPI     ${NTASKS}
+                    COMMAND ioda_reader_build_exchange_plan
+                    ARGS    "testinput/containers/iodatest_osdf_dummy_config.yaml"
+                    )
+endforeach()
+
 ecbuild_add_test( TARGET  ioda_reader_distributeobs_rank_4
                   MPI     4
                   SOURCES mains/reader/TestDistributeObs.cc
                   ARGS    "testinput/reader/iodatest_reader_distributeobs.yaml"
                   LIBS  ioda_test
                   )
+
+ecbuild_add_test( TARGET  ioda_reader_distributeobs_exchange_plan
+                  SOURCES mains/reader/TestDistributeObsExchangePlan.cc
+                  ARGS    "testinput/containers/iodatest_osdf_dummy_config.yaml"
+                  LIBS  ioda_test
+                  )
+
+foreach( NTASKS 2 3 4 )
+  ecbuild_add_test( TARGET  ioda_reader_distributeobs_exchange_plan_${NTASKS}
+                    MPI     ${NTASKS}
+                    COMMAND ioda_reader_distributeobs_exchange_plan
+                    ARGS    "testinput/containers/iodatest_osdf_dummy_config.yaml"
+                    )
+endforeach()
 
 #####################################################################
 # OSDF based writer tests

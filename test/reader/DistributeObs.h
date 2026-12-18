@@ -191,8 +191,8 @@ void testCalculateDistribution() {
 }
 
 // -----------------------------------------------------------------------------
-// distributeObs calls allGatherv once per column, so it must refuse an input whose schema
-// differs across ranks before gathering anything. The schema check itself is tested in
+// distributeObs runs a collective MPI operation once per column, so it must refuse an input
+// whose schema differs across ranks before moving anything. The schema check itself is tested in
 // OsdfCheckSchema.h.
 void testSchemaMismatchStopsDistribution() {
   const eckit::mpi::Comm & comm = oops::mpi::world();

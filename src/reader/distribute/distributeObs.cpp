@@ -7,7 +7,9 @@
 
 #include "ioda/reader/distribute/distributeObs.hpp"
 
+#include <cstdint>
 #include <numeric>
+#include <string>
 #include <unordered_set>
 
 #include "eckit/exception/Exceptions.h"
@@ -23,6 +25,7 @@
 #include "ioda/reader/distribute/osdfDistributeUtils.hpp"
 #include "oops/mpi/mpi.h"
 #include "oops/util/Logger.h"
+#include "oops/util/Timer.h"
 
 namespace ioda {
 namespace reader {
@@ -38,6 +41,7 @@ void distributeObs(const DistributionParametersBase & distParams,
                    std::vector<std::size_t> & outRecNums,
                    const bool preserveInputs) {
   oops::Log::trace() << "reader::distributeObs start" << std::endl;
+  util::Timer timer("ioda::reader", "distributeObs");
 
   if (!preserveInputs) {
     // In this mode the code is assuming inputs and outputs are the same objects.
@@ -47,8 +51,8 @@ void distributeObs(const DistributionParametersBase & distParams,
       "be the same in this mode");
   }
 
-  // The column loops below call allGatherv once per column, so every MPI task must hold the
-  // same columns in the same order with the same types.
+  // The column loops below run a collective MPI operation once per column, so every MPI task
+  // must hold the same columns in the same order with the same types.
   osdfCheckSchemaAcrossRanks(*inOsdf, commAll, "distributeObs");
 
   // tempDistOut is the user-requested new distribution type (Step 4 of design, (now moved to top))
@@ -116,8 +120,12 @@ void distributeObs(const DistributionParametersBase & distParams,
   // standard distribution logic starts here
   std::unique_ptr<osdf::IFrame> globalOsdf = std::make_unique<osdf::FrameCols>();
 
-  // Distribution passed in via inOutDist is used to do allGatherv operations. (Step 1.)
+  // The distribution passed in via inDist is used to allGatherv the columns needed to compute
+  // the new distribution, and the source tags. (Step 1.)
   ASSERT_MSG(inDist, "distributeObs: distribution object passed in via inDist is nullptr.");
+
+  // Record the number of rows this rank holds before any columns are removed from inOsdf.
+  const std::size_t numLocalRows = inOsdf->numRows();
 
   // allGather just the variables needed for record grouping and MPI distribution to the globalOsdf
   // (Step 2.)
@@ -148,6 +156,13 @@ void distributeObs(const DistributionParametersBase & distParams,
         }
       });
   }
+
+  // Gather a source tag for every row through the same inDist->allGatherv as the columns
+  // above. Whatever order (and subset of rows) the input distribution gathers, each gathered
+  // tag names the rank and local row that hold that global row. These are used below to build
+  // the plan that sends each rank only the rows it selected.
+  std::vector<std::int64_t> globalSourceTags = makeSourceTags(commAll.rank(), numLocalRows);
+  inDist->allGatherv(globalSourceTags);
 
   // Assign the record number for each location in the globalOsdf (Step 3.)
   std::vector<std::size_t> globalRecNums;
@@ -190,20 +205,27 @@ void distributeObs(const DistributionParametersBase & distParams,
     makeRecordsContiguous(localLocIndices, localRecNums);
   }
 
+  // Build the plan for moving the rows of the remaining columns: which of this rank's rows go
+  // to which ranks, and where the rows this rank receives belong in its output.
+  ASSERT(globalSourceTags.size() == globalNlocs);
+  const RowExchangePlan plan =
+    buildRowExchangePlan(commAll, globalSourceTags, localLocIndices, numLocalRows);
+  globalSourceTags = {};
+
   // Create the rank-specific osdf container to hold only this rank's locations (Step 6.)
   std::unique_ptr<osdf::IFrame> tempRankOsdf = osdf::createIFrame(inOsdf->frameType());
 
   // For the global columns already in memory, select the rows from the globalOsdf that
   // correspond to this rank's locations, then remove each global column after it has been
   // processed. (Step 7.)
-  auto colNames = globalOsdf->columnNames();
   for (const auto & colName : computeColumns) {
     osdfSelectRankData(globalOsdf, tempRankOsdf, colName, localLocIndices);
     globalOsdf->removeColumn(colName);
   }
 
-  // One column at a time, allGatherv the remaining columns from inOutOsdf to globalOsdf,
-  // then select the rows for this rank into tempRankOsdf (Step 8.)
+  // One column at a time, move the remaining columns from inOsdf to the ranks that selected
+  // their rows, and add them to tempRankOsdf (Step 8.) Each rank sends only the rows that
+  // other ranks selected, and receives only its own rows.
   // It will run faster to remove columns from inOutOsdf if we walk backwards through
   // the column list due to the way removeColumn() is implemented.
   const std::vector<std::string> inColNames = inOsdf->columnNames();
@@ -220,13 +242,13 @@ void distributeObs(const DistributionParametersBase & distParams,
         std::vector<T> values;
         std::string unit = inOsdf->getColumnUnits(colName);
         inOsdf->getColumn(colName, values);
-        inDist->allGatherv(values);
-        globalOsdf->appendNewColumn(colName, values, unit);
+        std::vector<T> rankValues;
+        exchangeColumn(commAll, plan, values, rankValues);
+        values = {};
+        tempRankOsdf->appendNewColumn(colName, rankValues, unit);
         if (!preserveInputs) {
           inOsdf->removeColumn(colName);
         }
-        osdfSelectRankData(globalOsdf, tempRankOsdf, colName, localLocIndices);
-        globalOsdf->removeColumn(colName);
       });
   }
 

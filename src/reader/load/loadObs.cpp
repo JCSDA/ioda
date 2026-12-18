@@ -22,6 +22,7 @@
 
 #include "oops/mpi/mpi.h"
 #include "oops/util/Logger.h"
+#include "oops/util/Timer.h"
 
 namespace ioda {
 namespace reader {
@@ -71,6 +72,7 @@ void loadObs(const ObsDataInParameters & dataInParams,
              std::unique_ptr<osdf::IFrame> & destOsdf,
              osdf::FrameMetadata & osdfMetadata) {
   oops::Log::trace() << "reader::loadObs start" << std::endl;
+  util::Timer timer("ioda::reader", "loadObs");
   // todo(SRH): for now only supporting load from a netcdf file, an ODB file, or a generator
   // (GenList, GenRandom). Will want to eventually support BUFR files too.
   //

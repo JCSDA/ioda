@@ -19,6 +19,7 @@
 #include "oops/util/Logger.h"
 #include "oops/util/missingValues.h"
 #include "oops/util/TimeWindow.h"
+#include "oops/util/Timer.h"
 
 namespace ioda {
 namespace reader {
@@ -30,6 +31,7 @@ FilterCounts filterObs(const util::TimeWindow & timeWindow,
                        osdf::FrameMetadata & osdfMetadata,
                        const bool applyLocationChecks) {
   oops::Log::trace() << "reader::filterObs start" << std::endl;
+  util::Timer timer("ioda::reader", "filterObs");
   FilterCounts filterCounts;
 
   // Want to treat an empty input file as a special case. There is nothing to filter

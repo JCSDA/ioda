@@ -10,11 +10,14 @@
 #include "osdfDistributeUtils.hpp"
 
 #include <algorithm>
+#include <limits>
+#include <type_traits>
 #include <unordered_map>
 #include <numeric>
 #include <utility>
 
 #include "eckit/exception/Exceptions.h"
+#include "eckit/mpi/Comm.h"
 #include "ioda/containers/FrameUtils.h"
 
 namespace ioda {
@@ -28,6 +31,211 @@ namespace detail {
     return s;
   }
 }  // namespace detail
+
+namespace {
+// Source tags hold the rank in the upper 32 bits and the local row in the lower 32 bits.
+// The use of a 64-bit integer to hold two 32-bit values is done to facilitate the MPI
+// transfers of the source tags values.
+constexpr int kSourceTagRowBits = 32;
+constexpr std::int64_t kSourceTagRowMask = (std::int64_t{1} << kSourceTagRowBits) - 1;
+
+// Exclusive prefix sum of counts, as the displacements for an alltoallv.
+std::vector<int> countsToDispls(const std::vector<int> & counts) {
+    std::vector<int> displs(counts.size(), 0);
+    std::size_t total = 0;
+    for (std::size_t i = 0; i < counts.size(); ++i) {
+        displs[i] = static_cast<int>(total);
+        total += static_cast<std::size_t>(counts[i]);
+    }
+    // Counts are never negative, so the running total only grows: if the final total fits in
+    // an int, so does every displacement before it.
+    ASSERT_MSG(total <= static_cast<std::size_t>(std::numeric_limits<int>::max()),
+               "RowExchangePlan: count exceeds the range of an MPI int displacement");
+    return displs;
+}
+
+// Values to send, in the plan's send order (grouped by destination rank).
+template <typename T>
+std::vector<T> packSendValues(const RowExchangePlan & plan, const std::vector<T> & local) {
+    std::vector<T> sendBuf(plan.numSendRows());
+    for (std::size_t i = 0; i < plan.numSendRows(); ++i) {
+        sendBuf[i] = local[plan.sendRows[i]];
+    }
+    return sendBuf;
+}
+
+// Exchange plain values, leaving the result in receive-buffer order (grouped by source rank).
+template <typename T>
+std::vector<T> exchangeInRecvOrder(const eckit::mpi::Comm & comm, const RowExchangePlan & plan,
+                                   const std::vector<T> & local) {
+    const std::vector<T> sendBuf = packSendValues(plan, local);
+    std::vector<T> recvBuf(plan.numRecvRows());
+    comm.allToAllv(sendBuf.data(), plan.sendCounts.data(), plan.sendDispls.data(),
+                   recvBuf.data(), plan.recvCounts.data(), plan.recvDispls.data());
+    return recvBuf;
+}
+
+// Put a receive buffer into this rank's output order.
+template <typename T>
+void applyRecvPerm(const RowExchangePlan & plan, std::vector<T> && recvBuf, std::vector<T> & out) {
+    if (plan.recvPermIsIdentity) {
+        out = std::move(recvBuf);
+        return;
+    }
+    out.resize(plan.numRecvRows());
+    for (std::size_t i = 0; i < plan.numRecvRows(); ++i) {
+        out[i] = std::move(recvBuf[plan.recvPerm[i]]);
+    }
+}
+
+// Character counts per rank: the summed string lengths of each rank's block of rows.
+std::vector<int> charCountsPerRank(const std::vector<int> & rowCounts,
+                                   const std::vector<std::size_t> & lengths) {
+    std::vector<int> charCounts(rowCounts.size(), 0);
+    std::size_t row = 0;
+    for (std::size_t r = 0; r < rowCounts.size(); ++r) {
+        std::size_t numChars = 0;
+        for (int k = 0; k < rowCounts[r]; ++k, ++row) {
+            numChars += lengths[row];
+        }
+        ASSERT_MSG(numChars <= static_cast<std::size_t>(std::numeric_limits<int>::max()),
+                   "exchangeColumn: string column holds too many characters for an MPI int count");
+        charCounts[r] = static_cast<int>(numChars);
+    }
+    return charCounts;
+}
+}  // anonymous namespace
+
+std::int64_t encodeSourceTag(const int rank, const std::size_t localRow) {
+    ASSERT(rank >= 0);
+    ASSERT(localRow <= static_cast<std::size_t>(kSourceTagRowMask));
+    return (static_cast<std::int64_t>(rank) << kSourceTagRowBits) |
+           static_cast<std::int64_t>(localRow);
+}
+
+int sourceTagRank(const std::int64_t tag) {
+    return static_cast<int>(tag >> kSourceTagRowBits);
+}
+
+std::size_t sourceTagLocalRow(const std::int64_t tag) {
+    return static_cast<std::size_t>(tag & kSourceTagRowMask);
+}
+
+std::vector<std::int64_t> makeSourceTags(const int rank, const std::size_t numLocalRows) {
+    std::vector<std::int64_t> tags(numLocalRows);
+    for (std::size_t i = 0; i < numLocalRows; ++i) {
+        tags[i] = encodeSourceTag(rank, i);
+    }
+    return tags;
+}
+
+RowExchangePlan buildRowExchangePlan(const eckit::mpi::Comm & comm,
+                                     const std::vector<std::int64_t> & globalSourceTags,
+                                     const std::vector<std::size_t> & localLocIndices,
+                                     const std::size_t numLocalRows) {
+    const std::size_t commSize = comm.size();
+    RowExchangePlan plan;
+
+    // Receive side. Count the requested rows by the rank that holds them.
+    plan.recvCounts.assign(commSize, 0);
+    for (const std::size_t globalRow : localLocIndices) {
+        ASSERT_MSG(globalRow < globalSourceTags.size(),
+                   "buildRowExchangePlan: selected row is outside the gathered rows");
+        const int srcRank = sourceTagRank(globalSourceTags[globalRow]);
+        ASSERT(srcRank >= 0 && static_cast<std::size_t>(srcRank) < commSize);
+        ++plan.recvCounts[srcRank];
+    }
+    plan.recvDispls = countsToDispls(plan.recvCounts);
+
+    // Lay out the requests in receive-buffer order: grouped by source rank and, within each
+    // source, in the order this rank wants them. Record where each output row will land.
+    std::vector<std::size_t> requests(localLocIndices.size());
+    plan.recvPerm.resize(localLocIndices.size());
+    std::vector<int> cursor = plan.recvDispls;
+    for (std::size_t i = 0; i < localLocIndices.size(); ++i) {
+        const std::int64_t tag = globalSourceTags[localLocIndices[i]];
+        const std::size_t pos = static_cast<std::size_t>(cursor[sourceTagRank(tag)]++);
+        requests[pos] = sourceTagLocalRow(tag);
+        plan.recvPerm[i] = pos;
+        if (pos != i) plan.recvPermIsIdentity = false;
+    }
+
+    // Send side. Each rank learns how many of its rows each rank wants, then which ones.
+    plan.sendCounts.assign(commSize, 0);
+    comm.allToAll(plan.recvCounts, plan.sendCounts);
+    plan.sendDispls = countsToDispls(plan.sendCounts);
+
+    const std::size_t numSend = commSize == 0 ? 0 :
+        static_cast<std::size_t>(plan.sendDispls.back()) +
+        static_cast<std::size_t>(plan.sendCounts.back());
+    plan.sendRows.resize(numSend);
+    comm.allToAllv(requests.data(), plan.recvCounts.data(), plan.recvDispls.data(),
+                   plan.sendRows.data(), plan.sendCounts.data(), plan.sendDispls.data());
+
+    plan.numLocalRows = numLocalRows;
+    for (const std::size_t row : plan.sendRows) {
+        ASSERT_MSG(row < numLocalRows,
+                   "buildRowExchangePlan: a rank requested a row this rank does not hold");
+    }
+    return plan;
+}
+
+template <typename T, EnableIfColumnType<T>>
+void exchangeColumn(const eckit::mpi::Comm & comm, const RowExchangePlan & plan,
+                    const std::vector<T> & local, std::vector<T> & out) {
+    ASSERT_MSG(local.size() == plan.numLocalRows,
+               "exchangeColumn: column length does not match the rows the plan was built for");
+    if constexpr (std::is_same_v<T, std::string>) {
+        // First the string lengths, which say how many characters each row has.
+        std::vector<std::size_t> localLengths(local.size());
+        for (std::size_t i = 0; i < local.size(); ++i) {
+            localLengths[i] = local[i].size();
+        }
+        const std::vector<std::size_t> recvLengths = exchangeInRecvOrder(comm, plan, localLengths);
+
+        // Then the characters, in the same row order as the lengths.
+        std::vector<std::size_t> sendLengths(plan.numSendRows());
+        std::vector<char> sendChars;
+        for (std::size_t i = 0; i < plan.numSendRows(); ++i) {
+            const std::string & value = local[plan.sendRows[i]];
+            sendLengths[i] = value.size();
+            sendChars.insert(sendChars.end(), value.begin(), value.end());
+        }
+        const std::vector<int> sendCharCounts = charCountsPerRank(plan.sendCounts, sendLengths);
+        const std::vector<int> recvCharCounts = charCountsPerRank(plan.recvCounts, recvLengths);
+        const std::vector<int> sendCharDispls = countsToDispls(sendCharCounts);
+        const std::vector<int> recvCharDispls = countsToDispls(recvCharCounts);
+        const std::size_t numRecvChars = recvCharCounts.empty() ? 0 :
+            static_cast<std::size_t>(recvCharDispls.back()) +
+            static_cast<std::size_t>(recvCharCounts.back());
+        std::vector<char> recvChars(numRecvChars);
+        comm.allToAllv(sendChars.data(), sendCharCounts.data(), sendCharDispls.data(),
+                       recvChars.data(), recvCharCounts.data(), recvCharDispls.data());
+
+        // Rebuild the strings in receive order, then put them in this rank's output order.
+        std::vector<std::string> recvBuf(plan.numRecvRows());
+        std::size_t offset = 0;
+        for (std::size_t i = 0; i < plan.numRecvRows(); ++i) {
+            recvBuf[i].assign(recvChars.data() + offset, recvLengths[i]);
+            offset += recvLengths[i];
+        }
+        applyRecvPerm(plan, std::move(recvBuf), out);
+    } else {
+        applyRecvPerm(plan, exchangeInRecvOrder(comm, plan, local), out);
+    }
+}
+
+// The OSDF column types (see EnableIfColumnType).
+template void exchangeColumn(const eckit::mpi::Comm &, const RowExchangePlan &,
+                             const std::vector<int> &, std::vector<int> &);
+template void exchangeColumn(const eckit::mpi::Comm &, const RowExchangePlan &,
+                             const std::vector<std::int64_t> &, std::vector<std::int64_t> &);
+template void exchangeColumn(const eckit::mpi::Comm &, const RowExchangePlan &,
+                             const std::vector<float> &, std::vector<float> &);
+template void exchangeColumn(const eckit::mpi::Comm &, const RowExchangePlan &,
+                             const std::vector<char> &, std::vector<char> &);
+template void exchangeColumn(const eckit::mpi::Comm &, const RowExchangePlan &,
+                             const std::vector<std::string> &, std::vector<std::string> &);
 
 void osdfBuildObsGroupingKeys(const osdf::IFrame & srcFrame,
                               const std::vector<std::string> & obsGroupVarList,
