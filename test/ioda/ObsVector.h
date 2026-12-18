@@ -17,8 +17,6 @@
 #include <string>
 #include <vector>
 
-#include <boost/shared_ptr.hpp>
-
 #define ECKIT_TESTING_SELF_REGISTER_CASES 0
 
 #include "eckit/config/LocalConfiguration.h"
@@ -36,61 +34,19 @@
 #include "ioda/ObsSpace.h"
 #include "ioda/ObsVector.h"
 #include "IodaTestUtils.h"
+#include "ObsSpaceTestFixture.h"
 
 namespace ioda {
 namespace test {
 
 // -----------------------------------------------------------------------------
 
-class ObsVecTestFixture : private boost::noncopyable {
-  typedef ioda::ObsSpace ObsSpace_;
-
- public:
-  static std::vector<boost::shared_ptr<ObsSpace_> > & obspace() {return getInstance().ospaces_;}
-
-  static void cleanup() {
-    auto &spaces = getInstance().ospaces_;
-    for (auto &space : spaces) {
-      space->save();
-      space.reset();
-    }
-  }
-
- private:
-  static ObsVecTestFixture& getInstance() {
-    static ObsVecTestFixture theObsVecTestFixture;
-    return theObsVecTestFixture;
-  }
-
-  ObsVecTestFixture(): ospaces_() {
-    const util::TimeWindow timeWindow
-      (::test::TestEnvironment::config().getSubConfiguration("time window"));
-
-    std::vector<eckit::LocalConfiguration> conf;
-    ::test::TestEnvironment::config().get("observations", conf);
-
-    for (std::size_t jj = 0; jj < conf.size(); ++jj) {
-      eckit::LocalConfiguration obsconf(conf[jj], "obs space");
-      applyContainerDefault(::test::TestEnvironment::config(), obsconf);
-      boost::shared_ptr<ObsSpace_> tmp(new ObsSpace_(obsconf, oops::mpi::world(),
-                                                     timeWindow, oops::mpi::myself()));
-      ospaces_.push_back(tmp);
-    }
-  }
-
-  ~ObsVecTestFixture() {}
-
-  std::vector<boost::shared_ptr<ObsSpace_> > ospaces_;
-};
-
-// -----------------------------------------------------------------------------
-
 void testConstructor() {
-  typedef ObsVecTestFixture Test_;
+  typedef ObsSpaceTestFixture Test_;
   typedef ioda::ObsVector  ObsVector_;
 
-  for (std::size_t jj = 0; jj < Test_::obspace().size(); ++jj) {
-    std::unique_ptr<ObsVector_> ov(new ObsVector_(*Test_::obspace()[jj]));
+  for (std::size_t jj = 0; jj < Test_::size(); ++jj) {
+    std::unique_ptr<ObsVector_> ov(new ObsVector_(Test_::obspace(jj)));
     EXPECT(ov.get());
 
     ov.reset();
@@ -101,11 +57,11 @@ void testConstructor() {
 // -----------------------------------------------------------------------------
 
 void testCopyConstructor() {
-  typedef ObsVecTestFixture Test_;
+  typedef ObsSpaceTestFixture Test_;
   typedef ioda::ObsVector  ObsVector_;
 
-  for (std::size_t jj = 0; jj < Test_::obspace().size(); ++jj) {
-    std::unique_ptr<ObsVector_> ov(new ObsVector_(*Test_::obspace()[jj]));
+  for (std::size_t jj = 0; jj < Test_::size(); ++jj) {
+    std::unique_ptr<ObsVector_> ov(new ObsVector_(Test_::obspace(jj)));
 
     std::unique_ptr<ObsVector_> other(new ObsVector_(*ov));
     EXPECT(other.get());
@@ -120,12 +76,12 @@ void testCopyConstructor() {
 // -----------------------------------------------------------------------------
 
 void testNotZero() {
-  typedef ObsVecTestFixture Test_;
+  typedef ObsSpaceTestFixture Test_;
   typedef ioda::ObsVector  ObsVector_;
   const double zero = 0.0;
 
-  for (std::size_t jj = 0; jj < Test_::obspace().size(); ++jj) {
-    ObsVector_ ov(*Test_::obspace()[jj]);
+  for (std::size_t jj = 0; jj < Test_::size(); ++jj) {
+    ObsVector_ ov(Test_::obspace(jj));
 
     ov.random();
 
@@ -142,19 +98,16 @@ void testNotZero() {
 // -----------------------------------------------------------------------------
 
 void testRead() {
-  typedef ObsVecTestFixture Test_;
+  typedef ObsSpaceTestFixture Test_;
   typedef ioda::ObsVector  ObsVector_;
 
-  std::vector<eckit::LocalConfiguration> conf;
-  ::test::TestEnvironment::config().get("observations", conf);
-
-  for (std::size_t jj = 0; jj < Test_::obspace().size(); ++jj) {
-    ioda::ObsSpace * Odb = Test_::obspace()[jj].get();
+  for (std::size_t jj = 0; jj < Test_::size(); ++jj) {
+    ioda::ObsSpace * Odb = &Test_::obspace(jj);
 
     // Grab the expected RMS value and tolerance from the obsdb_ configuration.
     // Grab the obs space and test data configurations
     eckit::LocalConfiguration testConfig;
-    conf[jj].get("test data", testConfig);
+    Test_::config(jj).get("test data", testConfig);
     double ExpectedRms = testConfig.getDouble("rms ref");
     double Tol = testConfig.getDouble("tolerance");
 
@@ -169,18 +122,16 @@ void testRead() {
 // -----------------------------------------------------------------------------
 
 void testSave() {
-  typedef ObsVecTestFixture Test_;
+  typedef ObsSpaceTestFixture Test_;
   typedef ioda::ObsVector  ObsVector_;
 
   ioda::ObsSpace * Odb;
   double Rms;
   double ExpectedRms;
 
-  std::vector<eckit::LocalConfiguration> conf;
-  ::test::TestEnvironment::config().get("observations", conf);
 
-  for (std::size_t jj = 0; jj < Test_::obspace().size(); ++jj) {
-    Odb = Test_::obspace()[jj].get();
+  for (std::size_t jj = 0; jj < Test_::size(); ++jj) {
+    Odb = &Test_::obspace(jj);
 
     // Read in a vector and save the rms value. Then write the vector into a
     // test group, read it out of the test group and compare the rms of the
@@ -206,11 +157,11 @@ void testSave() {
 ///    variables gives reasonable result. axpy is called twice, the coefficients
 ///    between the two different calls add to 2.0.
 void testAxpy() {
-  typedef ObsVecTestFixture Test_;
+  typedef ObsSpaceTestFixture Test_;
   typedef ioda::ObsVector  ObsVector_;
 
-  for (std::size_t jj = 0; jj < Test_::obspace().size(); ++jj) {
-    ioda::ObsSpace & obspace = *Test_::obspace()[jj];
+  for (std::size_t jj = 0; jj < Test_::size(); ++jj) {
+    ioda::ObsSpace & obspace = Test_::obspace(jj);
     const std::size_t nrecs = obspace.nrecs();
     ObsVector_ vec1(obspace);
     vec1.random();
@@ -268,11 +219,11 @@ void testAxpy() {
 /// 1. Calling ObsVector::dot_product and calling both versions of
 ///    ObsVector::multivar_dot_product_with are consistent.
 void testDotProduct() {
-  typedef ObsVecTestFixture Test_;
+  typedef ObsSpaceTestFixture Test_;
   typedef ioda::ObsVector  ObsVector_;
 
-  for (std::size_t jj = 0; jj < Test_::obspace().size(); ++jj) {
-    ioda::ObsSpace & obspace = *Test_::obspace()[jj];
+  for (std::size_t jj = 0; jj < Test_::size(); ++jj) {
+    ioda::ObsSpace & obspace = Test_::obspace(jj);
     const std::size_t nrecs = obspace.nrecs();
     ObsVector_ vec1(obspace);
     vec1.random();
@@ -348,8 +299,8 @@ void testDistributedMath() {
   // Get some config information that is the same regardless of distribution
   const util::TimeWindow timeWindow
     (::test::TestEnvironment::config().getSubConfiguration("time window"));
-  std::vector<eckit::LocalConfiguration> conf;
-  ::test::TestEnvironment::config().get("observations", conf);
+  const std::vector<eckit::LocalConfiguration> conf =
+    observerConfigs(::test::TestEnvironment::config());
 
   // for each distribution, create the set of obs vectors
   std::vector< ObsVectors_ > dist_obsvecs;
@@ -376,7 +327,6 @@ void testDistributedMath() {
        // names in the YAML. Note that this also prevents clobbering any output files
        // specfied in the YAML.
        eckit::LocalConfiguration obsconf(conf[jj], "obs space");
-       applyContainerDefault(::test::TestEnvironment::config(), obsconf);
        obsconf.set("distribution.name", dist_names[dd]);
        // "halo size" is a required parameter and needs to be set if Halo distribution is used
        if (dist_names[dd] == "Halo") { obsconf.set("distribution.halo size", 0); }
@@ -447,14 +397,13 @@ void testRandom() {
   const util::TimeWindow timeWindow
     (::test::TestEnvironment::config().getSubConfiguration("time window"));
 
-  std::vector<eckit::LocalConfiguration> conf;
-  ::test::TestEnvironment::config().get("observations", conf);
+  const std::vector<eckit::LocalConfiguration> conf =
+    observerConfigs(::test::TestEnvironment::config());
 
   // for each distribution, create the set of obs vectors
   for (std::size_t dd = 0; dd < dist_names.size(); ++dd) {
     for (std::size_t jj = 0; jj < conf.size(); ++jj) {
       eckit::LocalConfiguration obsconf(conf[jj], "obs space");
-      applyContainerDefault(::test::TestEnvironment::config(), obsconf);
       obsconf.set("distribution.name", dist_names[dd]);
       // "halo size" is a required parameter and needs to be set if Halo distribution is used
       // "radius" is defined to be smaller than the default value so not all obs are on all PEs
@@ -543,7 +492,7 @@ class ObsVector : public oops::Test {
   }
 
   void clear() const override {
-    typedef ObsVecTestFixture Test_;
+    typedef ObsSpaceTestFixture Test_;
     Test_::cleanup();
   }
 };

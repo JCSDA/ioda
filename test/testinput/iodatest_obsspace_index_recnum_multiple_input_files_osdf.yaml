@@ -12,177 +12,178 @@ time window:
   end: "2022-02-16T03:00:00Z"
 
 observations:
-- obs space:
-    name: "Grouping, single file input"
-    simulated variables: ['airTemperature']
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: "Data/testinput_tier_1/obsspace_grouping_multiple_input_files.nc4"
-      obsgrouping:
-        group variables: [ "group_by_int" ]
-    use data frame container: true
-    data frame type: "FrameCols"
-    io pool:
-      max pool size: 4
+  observers:
+  - obs space:
+      name: "Grouping, single file input"
+      simulated variables: ['airTemperature']
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: "Data/testinput_tier_1/obsspace_grouping_multiple_input_files.nc4"
+        obsgrouping:
+          group variables: [ "group_by_int" ]
+      use data frame container: true
+      data frame type: "FrameCols"
+      io pool:
+        max pool size: 4
 
-  test data:
-    gnlocs: 15
-    gnlocs outside time window: 0
-    nlocs: 15
-    nrecs: 10
-    nvars: 1
-    obs are sorted: false
-    records are contiguous: true
-    mpi size1:
-      rank0:
-        index: [ 0, 5, 1, 2, 3, 4, 6, 7, 10, 8, 9, 11, 13, 12, 14 ]
-        recnum: [ 0, 0, 1, 1, 2, 3, 4, 5, 5, 6, 7, 8, 8, 9, 9 ]
-        recidx:
-          rec0: [ 0, 1 ]
-          rec1: [ 2, 3 ]
-          rec2: [ 4 ]
-          rec3: [ 5 ]
-          rec4: [ 6 ]
-          rec5: [ 7, 8 ]
-          rec6: [ 9 ]
-          rec7: [ 10 ]
-          rec8: [ 11, 12 ]
-          rec9: [ 13, 14 ]
+    test data:
+      gnlocs: 15
+      gnlocs outside time window: 0
+      nlocs: 15
+      nrecs: 10
+      nvars: 1
+      obs are sorted: false
+      records are contiguous: true
+      mpi size1:
+        rank0:
+          index: [ 0, 5, 1, 2, 3, 4, 6, 7, 10, 8, 9, 11, 13, 12, 14 ]
+          recnum: [ 0, 0, 1, 1, 2, 3, 4, 5, 5, 6, 7, 8, 8, 9, 9 ]
+          recidx:
+            rec0: [ 0, 1 ]
+            rec1: [ 2, 3 ]
+            rec2: [ 4 ]
+            rec3: [ 5 ]
+            rec4: [ 6 ]
+            rec5: [ 7, 8 ]
+            rec6: [ 9 ]
+            rec7: [ 10 ]
+            rec8: [ 11, 12 ]
+            rec9: [ 13, 14 ]
 
-    mpi size2:
-      rank0:
-        index: [ 0, 5, 3, 6, 8, 11, 13 ]
-        recnum: [ 0, 0, 2, 4, 6, 8, 8 ]
-        recidx:
-          rec0: [ 0, 1 ]
-          rec2: [ 2 ]
-          rec4: [ 3 ]
-          rec6: [ 4 ]
-          rec8: [ 5, 6 ]
-      rank1:
-        index: [ 1, 2, 4, 7, 10, 9, 12, 14 ]
-        recnum: [ 1, 1, 3, 5, 5, 7, 9, 9 ]
-        recidx:
-          rec1: [ 0, 1 ]
-          rec3: [ 2 ]
-          rec5: [ 3, 4 ]
-          rec7: [ 5 ]
-          rec9: [ 6, 7 ]
+      mpi size2:
+        rank0:
+          index: [ 0, 5, 3, 6, 8, 11, 13 ]
+          recnum: [ 0, 0, 2, 4, 6, 8, 8 ]
+          recidx:
+            rec0: [ 0, 1 ]
+            rec2: [ 2 ]
+            rec4: [ 3 ]
+            rec6: [ 4 ]
+            rec8: [ 5, 6 ]
+        rank1:
+          index: [ 1, 2, 4, 7, 10, 9, 12, 14 ]
+          recnum: [ 1, 1, 3, 5, 5, 7, 9, 9 ]
+          recidx:
+            rec1: [ 0, 1 ]
+            rec3: [ 2 ]
+            rec5: [ 3, 4 ]
+            rec7: [ 5 ]
+            rec9: [ 6, 7 ]
 
-    mpi size4:
-      rank0:
-        index: [ 0, 5, 6, 11, 13 ]
-        recnum: [ 0, 0, 4, 8, 8 ]
-        recidx:
-          rec0: [ 0, 1 ]
-          rec4: [ 2 ]
-          rec8: [ 3, 4 ]
-      rank1:
-        index: [ 1, 2, 7, 10, 12, 14 ]
-        recnum: [ 1, 1, 5, 5, 9, 9 ]
-        recidx:
-          rec1: [ 0, 1 ]
-          rec5: [ 2, 3 ]
-          rec9: [ 4, 5 ]
-      rank2:
-        index: [ 3, 8 ]
-        recnum: [ 2, 6 ]
-        recidx:
-          rec2: [ 0 ]
-          rec6: [ 1 ]
-      rank3:
-        index: [ 4, 9 ]
-        recnum: [ 3, 7 ]
-        recidx:
-          rec3: [ 0 ]
-          rec7: [ 1 ]
+      mpi size4:
+        rank0:
+          index: [ 0, 5, 6, 11, 13 ]
+          recnum: [ 0, 0, 4, 8, 8 ]
+          recidx:
+            rec0: [ 0, 1 ]
+            rec4: [ 2 ]
+            rec8: [ 3, 4 ]
+        rank1:
+          index: [ 1, 2, 7, 10, 12, 14 ]
+          recnum: [ 1, 1, 5, 5, 9, 9 ]
+          recidx:
+            rec1: [ 0, 1 ]
+            rec5: [ 2, 3 ]
+            rec9: [ 4, 5 ]
+        rank2:
+          index: [ 3, 8 ]
+          recnum: [ 2, 6 ]
+          recidx:
+            rec2: [ 0 ]
+            rec6: [ 1 ]
+        rank3:
+          index: [ 4, 9 ]
+          recnum: [ 3, 7 ]
+          recidx:
+            rec3: [ 0 ]
+            rec7: [ 1 ]
 
-- obs space:
-    name: "Grouping, multiple file input"
-    simulated variables: ['airTemperature']
-    obsdatain:
-      engine:
-        type: H5File
-        obsfiles:
-        - "Data/testinput_tier_1/obsspace_grouping_multiple_input_files_p1.nc4"
-        - "Data/testinput_tier_1/obsspace_grouping_multiple_input_files_p2.nc4"
-        - "Data/testinput_tier_1/obsspace_grouping_multiple_input_files_p3.nc4"
-      obsgrouping:
-        group variables: [ "group_by_int" ]
-    use data frame container: true
-    data frame type: "FrameCols"
-    io pool:
-      max pool size: 4
+  - obs space:
+      name: "Grouping, multiple file input"
+      simulated variables: ['airTemperature']
+      obsdatain:
+        engine:
+          type: H5File
+          obsfiles:
+          - "Data/testinput_tier_1/obsspace_grouping_multiple_input_files_p1.nc4"
+          - "Data/testinput_tier_1/obsspace_grouping_multiple_input_files_p2.nc4"
+          - "Data/testinput_tier_1/obsspace_grouping_multiple_input_files_p3.nc4"
+        obsgrouping:
+          group variables: [ "group_by_int" ]
+      use data frame container: true
+      data frame type: "FrameCols"
+      io pool:
+        max pool size: 4
 
-  test data:
-    gnlocs: 15
-    gnlocs outside time window: 0
-    nlocs: 15
-    nrecs: 10
-    nvars: 1
-    obs are sorted: false
-    records are contiguous: true
-    mpi size1:
-      rank0:
-        index: [ 0, 5, 1, 2, 3, 4, 6, 7, 10, 8, 9, 11, 13, 12, 14 ]
-        recnum: [ 0, 0, 1, 1, 2, 3, 4, 5, 5, 6, 7, 8, 8, 9, 9 ]
-        recidx:
-          rec0: [ 0, 1 ]
-          rec1: [ 2, 3 ]
-          rec2: [ 4 ]
-          rec3: [ 5 ]
-          rec4: [ 6 ]
-          rec5: [ 7, 8 ]
-          rec6: [ 9 ]
-          rec7: [ 10 ]
-          rec8: [ 11, 12 ]
-          rec9: [ 13, 14 ]
+    test data:
+      gnlocs: 15
+      gnlocs outside time window: 0
+      nlocs: 15
+      nrecs: 10
+      nvars: 1
+      obs are sorted: false
+      records are contiguous: true
+      mpi size1:
+        rank0:
+          index: [ 0, 5, 1, 2, 3, 4, 6, 7, 10, 8, 9, 11, 13, 12, 14 ]
+          recnum: [ 0, 0, 1, 1, 2, 3, 4, 5, 5, 6, 7, 8, 8, 9, 9 ]
+          recidx:
+            rec0: [ 0, 1 ]
+            rec1: [ 2, 3 ]
+            rec2: [ 4 ]
+            rec3: [ 5 ]
+            rec4: [ 6 ]
+            rec5: [ 7, 8 ]
+            rec6: [ 9 ]
+            rec7: [ 10 ]
+            rec8: [ 11, 12 ]
+            rec9: [ 13, 14 ]
 
-    mpi size2:
-      rank0:
-        index: [ 0, 5, 6, 8, 12, 14, 4 ]
-        recnum: [ 0, 0, 2, 4, 6, 6, 8 ]
-        recidx:
-          rec0: [ 0, 1 ]
-          rec2: [ 2 ]
-          rec4: [ 3 ]
-          rec6: [ 4, 5 ]
-          rec8: [ 6 ]
-      rank1:
-        index: [ 1, 2, 7, 10, 11, 13, 3, 9 ]
-        recnum: [ 1, 1, 3, 3, 5, 5, 7, 9 ]
-        recidx:
-          rec1: [ 0, 1 ]
-          rec3: [ 2, 3 ]
-          rec5: [ 4, 5 ]
-          rec7: [ 6 ]
-          rec9: [ 7 ]
+      mpi size2:
+        rank0:
+          index: [ 0, 5, 6, 8, 12, 14, 4 ]
+          recnum: [ 0, 0, 2, 4, 6, 6, 8 ]
+          recidx:
+            rec0: [ 0, 1 ]
+            rec2: [ 2 ]
+            rec4: [ 3 ]
+            rec6: [ 4, 5 ]
+            rec8: [ 6 ]
+        rank1:
+          index: [ 1, 2, 7, 10, 11, 13, 3, 9 ]
+          recnum: [ 1, 1, 3, 3, 5, 5, 7, 9 ]
+          recidx:
+            rec1: [ 0, 1 ]
+            rec3: [ 2, 3 ]
+            rec5: [ 4, 5 ]
+            rec7: [ 6 ]
+            rec9: [ 7 ]
 
-    mpi size4:
-      rank0:
-        index: [ 0, 5, 11, 13, 4 ]
-        recnum: [ 0, 0, 4, 4, 8 ]
-        recidx:
-          rec0: [ 0, 1 ]
-          rec4: [ 2, 3 ]
-          rec8: [ 4 ]
-      rank1:
-        index: [ 1, 2, 3, 9 ]
-        recnum: [ 1, 1, 5, 9 ]
-        recidx:
-          rec1: [ 0, 1 ]
-          rec5: [ 2 ]
-          rec9: [ 3 ]
-      rank2:
-        index: [ 6, 8 ]
-        recnum: [ 2, 6 ]
-        recidx:
-          rec2: [ 0 ]
-          rec6: [ 1 ]
-      rank3:
-        index: [ 7, 10, 12, 14 ]
-        recnum: [ 3, 3, 7, 7 ]
-        recidx:
-          rec3: [ 0, 1 ]
-          rec7: [ 2, 3 ]
+      mpi size4:
+        rank0:
+          index: [ 0, 5, 11, 13, 4 ]
+          recnum: [ 0, 0, 4, 4, 8 ]
+          recidx:
+            rec0: [ 0, 1 ]
+            rec4: [ 2, 3 ]
+            rec8: [ 4 ]
+        rank1:
+          index: [ 1, 2, 3, 9 ]
+          recnum: [ 1, 1, 5, 9 ]
+          recidx:
+            rec1: [ 0, 1 ]
+            rec5: [ 2 ]
+            rec9: [ 3 ]
+        rank2:
+          index: [ 6, 8 ]
+          recnum: [ 2, 6 ]
+          recidx:
+            rec2: [ 0 ]
+            rec6: [ 1 ]
+        rank3:
+          index: [ 7, 10, 12, 14 ]
+          recnum: [ 3, 3, 7, 7 ]
+          recidx:
+            rec3: [ 0, 1 ]
+            rec7: [ 2, 3 ]

@@ -3,198 +3,199 @@ time window:
   begin: '2018-04-14T21:00:00Z'
   end: '2018-04-15T03:00:00Z'
 observations:
-- obs space:
-    name: ADT
-    simulated variables: ['adt']
-    observed variables: ['adt']
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/testinput_tier_1/Jason-2-2018-04-15.nc
-  test data:
-    gnlocs: 160607
-    gnlocs outside time window: 0
-    gnlocs rejected by qc: 0
-    nlocs from source: 160607
-    nlocs_local: 1930
-    nrecs: 160607
-    obs perturbations seed: 0
-    expected group variables: []
-    expected sort variable: ""
-    expected sort order: "ascending"
-    variables for get test:
-      - name: "latitude"
-        group: "MetaData"
-        type: "float"
-        norm: 16692.109207962403
+  observers:
+  - obs space:
+      name: ADT
+      simulated variables: ['adt']
+      observed variables: ['adt']
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/testinput_tier_1/Jason-2-2018-04-15.nc
+    test data:
+      gnlocs: 160607
+      gnlocs outside time window: 0
+      gnlocs rejected by qc: 0
+      nlocs from source: 160607
+      nlocs_local: 1930
+      nrecs: 160607
+      obs perturbations seed: 0
+      expected group variables: []
+      expected sort variable: ""
+      expected sort order: "ascending"
+      variables for get test:
+        - name: "latitude"
+          group: "MetaData"
+          type: "float"
+          norm: 16692.109207962403
 
-      - name: "longitude"
-        group: "MetaData"
-        type: "float"
-        norm: 89252.131593209342
-    tolerance:
-      - 1.0e-13
-    variables for putget test: []
+        - name: "longitude"
+          group: "MetaData"
+          type: "float"
+          norm: 89252.131593209342
+      tolerance:
+        - 1.0e-13
+      variables for putget test: []
 
-- obs space:
-    name: InsituTemperature
-    simulated variables: ['temperature']
-    observed variables: ['temperature']
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/testinput_tier_1/profile_2018-04-15.nc
-  test data:
-    gnlocs: 918
-    gnlocs outside time window: 0
-    gnlocs rejected by qc: 0
-    nlocs from source: 918
-    nlocs_local: 0
-    nrecs: 918
-    obs perturbations seed: 0
-    expected group variables: []
-    expected sort variable: ""
-    expected sort order: "ascending"
-    variables for get test:
-      - name: "latitude"
-        group: "MetaData"
-        type: "float"
-        norm: 732.46544677303257
+  - obs space:
+      name: InsituTemperature
+      simulated variables: ['temperature']
+      observed variables: ['temperature']
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/testinput_tier_1/profile_2018-04-15.nc
+    test data:
+      gnlocs: 918
+      gnlocs outside time window: 0
+      gnlocs rejected by qc: 0
+      nlocs from source: 918
+      nlocs_local: 0
+      nrecs: 918
+      obs perturbations seed: 0
+      expected group variables: []
+      expected sort variable: ""
+      expected sort order: "ascending"
+      variables for get test:
+        - name: "latitude"
+          group: "MetaData"
+          type: "float"
+          norm: 732.46544677303257
 
-      - name: "longitude"
-        group: "MetaData"
-        type: "float"
-        norm: 3530.8881463212083
-    tolerance:
-      - 1.0e-14
-    variables for putget test: []
+        - name: "longitude"
+          group: "MetaData"
+          type: "float"
+          norm: 3530.8881463212083
+      tolerance:
+        - 1.0e-14
+      variables for putget test: []
 
-- obs space:
-    name: SeaSurfaceTemp
-    simulated variables: ['seaSurfaceTemperature']
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/testinput_tier_1/sst_obs-2018-04-15.nc4
-  test data:
-    gnlocs: 200
-    gnlocs outside time window: 0
-    gnlocs rejected by qc: 0
-    nlocs from source: 200
-    nlocs_local: 0
-    nrecs: 200
-    obs perturbations seed: 0
-    expected group variables: []
-    expected sort variable: ""
-    expected sort order: "ascending"
-    variables for get test:
-      - name: "latitude"
-        group: "MetaData"
-        type: "float"
-        norm: 943.46741129348698
+  - obs space:
+      name: SeaSurfaceTemp
+      simulated variables: ['seaSurfaceTemperature']
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/testinput_tier_1/sst_obs-2018-04-15.nc4
+    test data:
+      gnlocs: 200
+      gnlocs outside time window: 0
+      gnlocs rejected by qc: 0
+      nlocs from source: 200
+      nlocs_local: 0
+      nrecs: 200
+      obs perturbations seed: 0
+      expected group variables: []
+      expected sort variable: ""
+      expected sort order: "ascending"
+      variables for get test:
+        - name: "latitude"
+          group: "MetaData"
+          type: "float"
+          norm: 943.46741129348698
 
-      - name: "longitude"
-        group: "MetaData"
-        type: "float"
-        norm: 1206.468598455715
-    tolerance:
-      - 1.0e-13
-    variables for putget test: []
+        - name: "longitude"
+          group: "MetaData"
+          type: "float"
+          norm: 1206.468598455715
+      tolerance:
+        - 1.0e-13
+      variables for putget test: []
 
-- obs space:
-    name: SeaIceFraction
-    simulated variables: ['seaIceFraction']
-    observed variables: ['seaIceFraction']
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/testinput_tier_1/icec-2018-04-15.nc
-  test data:
-    gnlocs: 71558
-    gnlocs outside time window: 0
-    gnlocs rejected by qc: 0
-    nlocs from source: 71558
-    nlocs_local: 41757
-    nrecs: 71558
-    obs perturbations seed: 0
-    expected group variables: []
-    expected sort variable: ""
-    expected sort order: "ascending"
-    variables for get test:
-      - name: "latitude"
-        group: "MetaData"
-        type: "float"
-        norm: 19778.589152003486
+  - obs space:
+      name: SeaIceFraction
+      simulated variables: ['seaIceFraction']
+      observed variables: ['seaIceFraction']
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/testinput_tier_1/icec-2018-04-15.nc
+    test data:
+      gnlocs: 71558
+      gnlocs outside time window: 0
+      gnlocs rejected by qc: 0
+      nlocs from source: 71558
+      nlocs_local: 41757
+      nrecs: 71558
+      obs perturbations seed: 0
+      expected group variables: []
+      expected sort variable: ""
+      expected sort order: "ascending"
+      variables for get test:
+        - name: "latitude"
+          group: "MetaData"
+          type: "float"
+          norm: 19778.589152003486
 
-      - name: "longitude"
-        group: "MetaData"
-        type: "float"
-        norm: 57917.351481173151
-    tolerance:
-      - 1.0e-14
-    variables for putget test: []
+        - name: "longitude"
+          group: "MetaData"
+          type: "float"
+          norm: 57917.351481173151
+      tolerance:
+        - 1.0e-14
+      variables for putget test: []
 
-- obs space:
-    name: SeaIceThickness
-    simulated variables: ['iceThickness']
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/testinput_tier_1/cryosat2-2018-04-15.nc
-  test data:
-    gnlocs: 8065
-    gnlocs outside time window: 0
-    gnlocs rejected by qc: 0
-    nlocs from source: 8065
-    nlocs_local: 8065
-    nrecs: 8065
-    obs perturbations seed: 0
-    expected group variables: []
-    expected sort variable: ""
-    expected sort order: "ascending"
-    variables for get test:
-      - name: "latitude"
-        group: "MetaData"
-        type: "float"
-        norm: 7581.3030036861646
+  - obs space:
+      name: SeaIceThickness
+      simulated variables: ['iceThickness']
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/testinput_tier_1/cryosat2-2018-04-15.nc
+    test data:
+      gnlocs: 8065
+      gnlocs outside time window: 0
+      gnlocs rejected by qc: 0
+      nlocs from source: 8065
+      nlocs_local: 8065
+      nrecs: 8065
+      obs perturbations seed: 0
+      expected group variables: []
+      expected sort variable: ""
+      expected sort order: "ascending"
+      variables for get test:
+        - name: "latitude"
+          group: "MetaData"
+          type: "float"
+          norm: 7581.3030036861646
 
-      - name: "longitude"
-        group: "MetaData"
-        type: "float"
-        norm: 13972.379294774455
-    tolerance:
-      - 1.0e-14
-    variables for putget test: []
+        - name: "longitude"
+          group: "MetaData"
+          type: "float"
+          norm: 13972.379294774455
+      tolerance:
+        - 1.0e-14
+      variables for putget test: []
 
-- obs space:
-    name: SeaSurfaceSalinity
-    simulated variables: ['seaSurfaceSalinity']
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/testinput_tier_1/sss_obs_20180415_m.nc4
-    obs perturbations seed: -99999
-  test data:
-    gnlocs: 100
-    gnlocs outside time window: 0
-    gnlocs rejected by qc: 0
-    nlocs from source: 100
-    nlocs_local: 0
-    nrecs: 100
-    obs perturbations seed: -99999
-    expected group variables: []
-    expected sort variable: ""
-    expected sort order: "ascending"
-    variables for get test:
-      - name: "latitude"
-        group: "MetaData"
-        type: "float"
-        norm: 865.73306254079102
+  - obs space:
+      name: SeaSurfaceSalinity
+      simulated variables: ['seaSurfaceSalinity']
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/testinput_tier_1/sss_obs_20180415_m.nc4
+      obs perturbations seed: -99999
+    test data:
+      gnlocs: 100
+      gnlocs outside time window: 0
+      gnlocs rejected by qc: 0
+      nlocs from source: 100
+      nlocs_local: 0
+      nrecs: 100
+      obs perturbations seed: -99999
+      expected group variables: []
+      expected sort variable: ""
+      expected sort order: "ascending"
+      variables for get test:
+        - name: "latitude"
+          group: "MetaData"
+          type: "float"
+          norm: 865.73306254079102
 
-      - name: "longitude"
-        group: "MetaData"
-        type: "float"
-        norm: 3328.6794406815029
-    tolerance:
-      - 1.0e-13
-    variables for putget test: []
+        - name: "longitude"
+          group: "MetaData"
+          type: "float"
+          norm: 3328.6794406815029
+      tolerance:
+        - 1.0e-13
+      variables for putget test: []

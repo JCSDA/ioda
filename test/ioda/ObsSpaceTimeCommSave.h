@@ -85,15 +85,13 @@ CASE("ioda/ObsSpaceTimeCommSave") {
   EXPECT(static_cast<int>(timeComm.size()) == numTimeRanks);
 
   const util::TimeWindow timeWindow(conf.getSubConfiguration("time window"));
-  const std::vector<eckit::LocalConfiguration> observerConfs =
-    conf.getSubConfiguration("observations").getSubConfigurations("observers");
+  const std::vector<eckit::LocalConfiguration> observerConfs = observerConfigs(conf);
   for (const eckit::LocalConfiguration & observerConf : observerConfs) {
-    eckit::LocalConfiguration obsConf(observerConf, "obs space");
-    applyContainerDefault(conf, obsConf);
+    const eckit::LocalConfiguration obsConf(observerConf, "obs space");
     oops::Log::info() << "Testing obs space: " << obsConf.getString("name") << std::endl;
 
     // Form the file names to check from the output file name. Read the name back
-    // from obsConf rather than from the yaml, since applyContainerDefault (above)
+    // from obsConf rather than from the yaml, since observerConfigs (above)
     // may have rewritten "obsdataout.engine.obsfile" to add the "_osdf" tag, when
     // IODA_TEST_CONTAINER=OSDF. The time and io pool rank suffixes from the yaml
     // then go after that tag.

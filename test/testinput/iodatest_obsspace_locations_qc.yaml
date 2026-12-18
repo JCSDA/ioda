@@ -4,39 +4,40 @@ time window:
   end: "2020-12-15T21:00:00Z"
 
 observations:
-- obs space:
-    name: "Locations QC (GOES ABI example)"
-    simulated variables: ['brightnessTemperature']
-    channels: 7-16
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: "Data/testinput_tier_1/locations_qc.nc4"
-    obsdataout:
-      engine:
-        type: H5File
-        obsfile: "testoutput/locations_qc_out.nc4"
-  test data:
-    gnlocs: 19
-    gnlocs outside time window: 0
-    gnlocs rejected by qc: 81
-    nlocs from source: 100
-    nrecs: 19
-    obs perturbations seed: 0
-    expected group variables: []
-    expected sort variable: ""
-    expected sort order: "ascending"
-    variables for get test:
-      - name: "latitude"
-        group: "MetaData"
-        type: "float"
-        norm: 296.79426760011074
+  observers:
+  - obs space:
+      name: "Locations QC (GOES ABI example)"
+      simulated variables: ['brightnessTemperature']
+      channels: 7-16
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: "Data/testinput_tier_1/locations_qc.nc4"
+      obsdataout:
+        engine:
+          type: H5File
+          obsfile: "testoutput/locations_qc_out.nc4"
+    test data:
+      gnlocs: 19
+      gnlocs outside time window: 0
+      gnlocs rejected by qc: 81
+      nlocs from source: 100
+      nrecs: 19
+      obs perturbations seed: 0
+      expected group variables: []
+      expected sort variable: ""
+      expected sort order: "ascending"
+      variables for get test:
+        - name: "latitude"
+          group: "MetaData"
+          type: "float"
+          norm: 296.79426760011074
 
-      - name: "longitude"
-        group: "MetaData"
-        type: "float"
-        norm: 367.74836101574562
+        - name: "longitude"
+          group: "MetaData"
+          type: "float"
+          norm: 367.74836101574562
 
-    tolerance:
-      - 1.0e-14
-    variables for putget test: []
+      tolerance:
+        - 1.0e-14
+      variables for putget test: []

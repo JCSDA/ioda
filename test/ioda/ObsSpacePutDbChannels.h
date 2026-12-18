@@ -40,12 +40,10 @@ CASE("ioda/ObsSpace/testPutDb") {
 
   const util::TimeWindow timeWindow(topLevelConf.getSubConfiguration("time window"));
 
-  std::vector<eckit::LocalConfiguration> confs;
-  topLevelConf.get("observations", confs);
+  const std::vector<eckit::LocalConfiguration> confs = observerConfigs(topLevelConf);
 
   for (const eckit::LocalConfiguration & conf : confs) {
     eckit::LocalConfiguration obsconf(conf, "obs space");
-    applyContainerDefault(::test::TestEnvironment::config(), obsconf);
 
     eckit::LocalConfiguration testconf(conf, "test data");
     bool createFile = testconf.getBool("create file", true);

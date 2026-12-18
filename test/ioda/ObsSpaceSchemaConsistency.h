@@ -54,13 +54,12 @@ void requirePopulatedAndEmptyRanks(const ioda::ObsSpace & obsSpace) {
 std::vector<std::unique_ptr<ioda::ObsSpace>> createSchemaTestObsSpaces() {
   const util::TimeWindow timeWindow
     (::test::TestEnvironment::config().getSubConfiguration("time window"));
-  std::vector<eckit::LocalConfiguration> configs;
-  ::test::TestEnvironment::config().get("observations", configs);
+  const std::vector<eckit::LocalConfiguration> configs =
+    observerConfigs(::test::TestEnvironment::config());
 
   std::vector<std::unique_ptr<ioda::ObsSpace>> obsSpaces;
   for (const auto & config : configs) {
-    eckit::LocalConfiguration obsConf(config, "obs space");
-    applyContainerDefault(::test::TestEnvironment::config(), obsConf);
+    const eckit::LocalConfiguration obsConf(config, "obs space");
     obsSpaces.push_back(std::make_unique<ioda::ObsSpace>(obsConf, oops::mpi::world(),
                                                          timeWindow, oops::mpi::myself()));
     requirePopulatedAndEmptyRanks(*obsSpaces.back());

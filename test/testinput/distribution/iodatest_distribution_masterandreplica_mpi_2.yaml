@@ -12,101 +12,102 @@ time window:
 # under "rank0:" from this file; MPI rank 1, keywords from "rank1:"; etc.
 
 observations:
+  observers:
 
-- obs space: &round_robin_space
-    name: RoundRobin, with extension
-    use data frame container: false
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/testinput_tier_1/obsspace_grouping.nc4
-      obsgrouping:
-        group variables: [group_by_int]
-        # MetaData/group_by_int = 1, 1, 1, 2, 3, 3, 1, 1, 1, 1 ;
-    simulated variables: [temperature]
-    distribution:
-      name: RoundRobin
-    extension:
-      allocate companion records with length: 3
-  specs: &round_robin_specs
-    gnlocs: 19  # 10 original obs + 9 averaged obs (3 levels * 3 records)
-    allgatherv: [ 0, 1, 2, 4, 5, 6, 7, 8, 9, 3, 10, 11, 12, 16, 17, 18, 13, 14, 15 ]
-    rank0:
-      nlocs: 15  # 9 original + 6 averaged
-      nrecs: 4
-      nPatchLocs: 15
-      index: [ 0, 1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 12, 16, 17, 18 ]
-      recnums: [ 0, 0, 0, 2, 2, 0, 0, 0, 0, 3, 3, 3, 5, 5, 5 ]
-      patchIndex: [ 0, 1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 12, 16, 17, 18 ]
-    rank1:
-      nlocs: 4  # 1 original + 3 averaged
-      nrecs: 2
-      nPatchLocs: 4
-      index: [ 3, 13, 14, 15 ]
-      recnums: [ 1, 4, 4, 4 ]
-      patchIndex: [ 3, 13, 14, 15 ]
+  - obs space: &round_robin_space
+      name: RoundRobin, with extension
+      use data frame container: false
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/testinput_tier_1/obsspace_grouping.nc4
+        obsgrouping:
+          group variables: [group_by_int]
+          # MetaData/group_by_int = 1, 1, 1, 2, 3, 3, 1, 1, 1, 1 ;
+      simulated variables: [temperature]
+      distribution:
+        name: RoundRobin
+      extension:
+        allocate companion records with length: 3
+    specs: &round_robin_specs
+      gnlocs: 19  # 10 original obs + 9 averaged obs (3 levels * 3 records)
+      allgatherv: [ 0, 1, 2, 4, 5, 6, 7, 8, 9, 3, 10, 11, 12, 16, 17, 18, 13, 14, 15 ]
+      rank0:
+        nlocs: 15  # 9 original + 6 averaged
+        nrecs: 4
+        nPatchLocs: 15
+        index: [ 0, 1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 12, 16, 17, 18 ]
+        recnums: [ 0, 0, 0, 2, 2, 0, 0, 0, 0, 3, 3, 3, 5, 5, 5 ]
+        patchIndex: [ 0, 1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 12, 16, 17, 18 ]
+      rank1:
+        nlocs: 4  # 1 original + 3 averaged
+        nrecs: 2
+        nPatchLocs: 4
+        index: [ 3, 13, 14, 15 ]
+        recnums: [ 1, 4, 4, 4 ]
+        patchIndex: [ 3, 13, 14, 15 ]
 
-# The OSDF reader places the locations of each record contiguously on each rank (keeping
-# their relative order within the record). Record 0 (group_by_int = 1) is interleaved with
-# record 2 (group_by_int = 3) in the input file, so on rank 0 the locations of record 2 move
-# after the remaining locations of record 0. The companion records are unaffected.
-- obs space:
-    <<: *round_robin_space
-    name: RoundRobin, with extension, OSDF
-    use data frame container: true
-  specs:
-    gnlocs: 19  # 10 original obs + 9 averaged obs (3 levels * 3 records)
-    allgatherv: [ 0, 1, 2, 6, 7, 8, 9, 4, 5, 3, 10, 11, 12, 16, 17, 18, 13, 14, 15 ]
-    rank0:
-      nlocs: 15  # 9 original + 6 averaged
-      nrecs: 4
-      nPatchLocs: 15
-      index: [ 0, 1, 2, 6, 7, 8, 9, 4, 5, 10, 11, 12, 16, 17, 18 ]
-      recnums: [ 0, 0, 0, 0, 0, 0, 0, 2, 2, 3, 3, 3, 5, 5, 5 ]
-      patchIndex: [ 0, 1, 2, 6, 7, 8, 9, 4, 5, 10, 11, 12, 16, 17, 18 ]
-    rank1:
-      nlocs: 4  # 1 original + 3 averaged
-      nrecs: 2
-      nPatchLocs: 4
-      index: [ 3, 13, 14, 15 ]
-      recnums: [ 1, 4, 4, 4 ]
-      patchIndex: [ 3, 13, 14, 15 ]
+  # The OSDF reader places the locations of each record contiguously on each rank (keeping
+  # their relative order within the record). Record 0 (group_by_int = 1) is interleaved with
+  # record 2 (group_by_int = 3) in the input file, so on rank 0 the locations of record 2 move
+  # after the remaining locations of record 0. The companion records are unaffected.
+  - obs space:
+      <<: *round_robin_space
+      name: RoundRobin, with extension, OSDF
+      use data frame container: true
+    specs:
+      gnlocs: 19  # 10 original obs + 9 averaged obs (3 levels * 3 records)
+      allgatherv: [ 0, 1, 2, 6, 7, 8, 9, 4, 5, 3, 10, 11, 12, 16, 17, 18, 13, 14, 15 ]
+      rank0:
+        nlocs: 15  # 9 original + 6 averaged
+        nrecs: 4
+        nPatchLocs: 15
+        index: [ 0, 1, 2, 6, 7, 8, 9, 4, 5, 10, 11, 12, 16, 17, 18 ]
+        recnums: [ 0, 0, 0, 0, 0, 0, 0, 2, 2, 3, 3, 3, 5, 5, 5 ]
+        patchIndex: [ 0, 1, 2, 6, 7, 8, 9, 4, 5, 10, 11, 12, 16, 17, 18 ]
+      rank1:
+        nlocs: 4  # 1 original + 3 averaged
+        nrecs: 2
+        nPatchLocs: 4
+        index: [ 3, 13, 14, 15 ]
+        recnums: [ 1, 4, 4, 4 ]
+        patchIndex: [ 3, 13, 14, 15 ]
 
-- obs space: &inefficient_space
-    name: Inefficient, with extension
-    use data frame container: false
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/testinput_tier_1/obsspace_grouping.nc4
-      obsgrouping:
-        group variables: [group_by_int]
-        # MetaData/group_by_int = 1, 1, 1, 2, 3, 3, 1, 1, 1, 1 ;
-    simulated variables: [temperature]
-    distribution:
-      name: InefficientDistribution
-    extension:
-      allocate companion records with length: 3
-  specs: &inefficient_specs
-    gnlocs: 19  # 10 original obs + 9 averaged obs (3 levels * 3 records)
-    allgatherv: [ 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18 ]
-    rank0:
-      nlocs: 19
-      nrecs: 6
-      nPatchLocs: 19
-      index: [ 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18 ]
-      recnums: [ 0, 0, 0, 1, 2, 2, 0, 0, 0, 0, 3, 3, 3, 4, 4, 4, 5, 5, 5 ]
-      patchIndex: [ 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18 ]
-    rank1:
-      nlocs: 19
-      nrecs: 6
-      nPatchLocs: 0
-      index: [ 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18 ]
-      recnums: [ 0, 0, 0, 1, 2, 2, 0, 0, 0, 0, 3, 3, 3, 4, 4, 4, 5, 5, 5 ]
-      patchIndex: [ ]
+  - obs space: &inefficient_space
+      name: Inefficient, with extension
+      use data frame container: false
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/testinput_tier_1/obsspace_grouping.nc4
+        obsgrouping:
+          group variables: [group_by_int]
+          # MetaData/group_by_int = 1, 1, 1, 2, 3, 3, 1, 1, 1, 1 ;
+      simulated variables: [temperature]
+      distribution:
+        name: InefficientDistribution
+      extension:
+        allocate companion records with length: 3
+    specs: &inefficient_specs
+      gnlocs: 19  # 10 original obs + 9 averaged obs (3 levels * 3 records)
+      allgatherv: [ 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18 ]
+      rank0:
+        nlocs: 19
+        nrecs: 6
+        nPatchLocs: 19
+        index: [ 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18 ]
+        recnums: [ 0, 0, 0, 1, 2, 2, 0, 0, 0, 0, 3, 3, 3, 4, 4, 4, 5, 5, 5 ]
+        patchIndex: [ 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18 ]
+      rank1:
+        nlocs: 19
+        nrecs: 6
+        nPatchLocs: 0
+        index: [ 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18 ]
+        recnums: [ 0, 0, 0, 1, 2, 2, 0, 0, 0, 0, 3, 3, 3, 4, 4, 4, 5, 5, 5 ]
+        patchIndex: [ ]
 
-- obs space:
-    <<: *inefficient_space
-    name: RoundRobin, with extension, OSDF
-    use data frame container: true
-  specs: *inefficient_specs
+  - obs space:
+      <<: *inefficient_space
+      name: RoundRobin, with extension, OSDF
+      use data frame container: true
+    specs: *inefficient_specs

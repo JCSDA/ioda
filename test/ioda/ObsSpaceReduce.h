@@ -16,9 +16,6 @@
 
 #define ECKIT_TESTING_SELF_REGISTER_CASES 0
 
-#include <boost/noncopyable.hpp>
-#include <boost/shared_ptr.hpp>
-
 #include "eckit/config/LocalConfiguration.h"
 #include "eckit/testing/Test.h"
 
@@ -31,66 +28,20 @@
 #include "ioda/ObsSpace.h"
 #include "ioda/ObsSpaceParameters.h"
 #include "IodaTestUtils.h"
+#include "ObsSpaceTestFixture.h"
 
 namespace ioda {
 namespace test {
 
 // -----------------------------------------------------------------------------
 
-class ObsSpaceTestFixture : private boost::noncopyable {
- public:
-  static ioda::ObsSpace & obspace(const std::size_t ii) {
-    return *getInstance().ospaces_.at(ii);
-  }
-  static std::size_t size() {return getInstance().ospaces_.size();}
-  static void cleanup() {
-    auto &spaces = getInstance().ospaces_;
-    for (auto &space : spaces) {
-      space->save();
-      space.reset();
-    }
-  }
-
- private:
-  static ObsSpaceTestFixture & getInstance() {
-    static ObsSpaceTestFixture theObsSpaceTestFixture;
-    return theObsSpaceTestFixture;
-  }
-
-  ObsSpaceTestFixture(): ospaces_() {
-    const util::TimeWindow timeWindow
-      (::test::TestEnvironment::config().getSubConfiguration("time window"));
-    std::vector<eckit::LocalConfiguration> conf;
-    ::test::TestEnvironment::config().get("observations", conf);
-
-    for (std::size_t jj = 0; jj < conf.size(); ++jj) {
-      eckit::LocalConfiguration obsconf(conf[jj], "obs space");
-      applyContainerDefault(::test::TestEnvironment::config(), obsconf);
-      ioda::ObsTopLevelParameters obsparams;
-      obsparams.validateAndDeserialize(obsconf);
-      boost::shared_ptr<ioda::ObsSpace> tmp(new ioda::ObsSpace(obsconf, oops::mpi::world(),
-                                                               timeWindow, oops::mpi::myself()));
-      ospaces_.push_back(tmp);
-    }
-  }
-
-  ~ObsSpaceTestFixture() {}
-
-  std::vector<boost::shared_ptr<ioda::ObsSpace> > ospaces_;
-};
-
-// -----------------------------------------------------------------------------
-
 void testConstructor() {
   typedef ObsSpaceTestFixture Test_;
-
-  std::vector<eckit::LocalConfiguration> conf;
-  ::test::TestEnvironment::config().get("observations", conf);
 
   for (std::size_t jj = 0; jj < Test_::size(); ++jj) {
     // Grab the test configuration which holds the expected data.
     eckit::LocalConfiguration testConfig;
-    conf[jj].get("test data", testConfig);
+    Test_::config(jj).get("test data", testConfig);
     oops::Log::debug() << "Test data configuration: " << testConfig << std::endl;
 
     const ObsSpace &odb = Test_::obspace(jj);
@@ -149,13 +100,10 @@ void testConstructor() {
 void testReduce() {
   typedef ObsSpaceTestFixture Test_;
 
-  std::vector<eckit::LocalConfiguration> conf;
-  ::test::TestEnvironment::config().get("observations", conf);
-
   for (std::size_t jj = 0; jj < Test_::size(); ++jj) {
     // Grab the test configuration which holds the expected data.
     eckit::LocalConfiguration testConfig;
-    conf[jj].get("test data", testConfig);
+    Test_::config(jj).get("test data", testConfig);
     oops::Log::debug() << "Test data configuration: " << testConfig << std::endl;
 
     // Get the expected index and recnum vectors from the obspace object's configuration

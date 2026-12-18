@@ -23,6 +23,7 @@
 #include <boost/noncopyable.hpp>
 
 #include "eckit/config/LocalConfiguration.h"
+#include "eckit/exception/Exceptions.h"
 #include "eckit/geometry/Point2.h"
 #include "eckit/mpi/Comm.h"
 #include "eckit/testing/Test.h"
@@ -33,6 +34,7 @@
 #include "oops/util/DateTime.h"
 #include "oops/util/Logger.h"
 
+#include "../ioda/IodaTestUtils.h"
 #include "ioda/distribution/Distribution.h"
 #include "ioda/distribution/DistributionFactory.h"
 #include "ioda/ObsSpace.h"
@@ -302,9 +304,7 @@ void testDistributionConstructedByObsSpace() {
   const eckit::mpi::Comm & MpiComm = oops::mpi::world();
   const std::size_t MyRank = MpiComm.rank();
 
-  const eckit::LocalConfiguration & obsConf = topLevelConf.getSubConfiguration("observations");
-
-  for (const eckit::LocalConfiguration & conf : obsConf.getSubConfigurations()) {
+  for (const eckit::LocalConfiguration & conf : observerConfigs(topLevelConf)) {
     eckit::LocalConfiguration obsspaceConf(conf, "obs space");
     ioda::ObsSpace obsspace(obsspaceConf, MpiComm, timeWindow, oops::mpi::myself());
 
@@ -326,18 +326,34 @@ class Distribution : public oops::Test {
  public:
   Distribution() {}
   virtual ~Distribution() {}
+
  private:
   std::string testid() const override {return "test::Distribution";}
 
   void register_tests() const override {
     std::vector<eckit::testing::Test>& ts = eckit::testing::specification();
 
-    ts.emplace_back(CASE("distribution/Distribution/testConstructor")
-      { testConstructor(); });
-    ts.emplace_back(CASE("distribution/Distribution/testDistributionConstructedManually")
-      { testDistributionConstructedManually(); });
-    ts.emplace_back(CASE("distribution/Distribution/testDistributionConstructedByObsSpace")
-      { testDistributionConstructedByObsSpace(); });
+    // A test configuration specifies distributions either directly ("distribution types")
+    // or through obs spaces ("observations"). Register only the cases that have something
+    // to test, so that a missing or misspelled section is not silently reported as a pass.
+    const eckit::Configuration & conf = ::test::TestEnvironment::config();
+    const bool haveDistTypes = conf.has("distribution types");
+    const bool haveObservations = conf.has("observations");
+    if (!haveDistTypes && !haveObservations) {
+      throw eckit::UserError("The test configuration must contain a 'distribution types' "
+                             "or an 'observations' section", Here());
+    }
+
+    if (haveDistTypes) {
+      ts.emplace_back(CASE("distribution/Distribution/testConstructor")
+        { testConstructor(); });
+      ts.emplace_back(CASE("distribution/Distribution/testDistributionConstructedManually")
+        { testDistributionConstructedManually(); });
+    }
+    if (haveObservations) {
+      ts.emplace_back(CASE("distribution/Distribution/testDistributionConstructedByObsSpace")
+        { testDistributionConstructedByObsSpace(); });
+    }
   }
 
   void clear() const override {}

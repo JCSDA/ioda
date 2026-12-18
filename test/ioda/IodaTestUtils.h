@@ -17,6 +17,8 @@
 #include "eckit/config/LocalConfiguration.h"
 #include "eckit/exception/Exceptions.h"
 
+#include "oops/base/ObsSpaces.h"
+
 namespace ioda {
 namespace test {
 
@@ -96,13 +98,13 @@ inline void checkObsSpaceNotChained(const eckit::LocalConfiguration & obsConf,
 ///
 /// \details
 /// This is the ioda-native counterpart to oops::detail::applyObsSpaceDefaults: it reads
-/// the setting from the top level of the test configuration, or from an environment
-/// variable, so one YAML file can be registered as two ctests (one per container)
-/// without duplication.
+/// the setting from the "observations" section of the test configuration, or from an
+/// environment variable, so one YAML file can be registered as two ctests (one per
+/// container) without duplication.
 ///
 /// Precedence, highest first:
 ///   1. the obs space's own "use data frame container" setting
-///   2. a top-level "obs data container" key in the test YAML
+///   2. an "obs data container" key in the test YAML's "observations" section
 ///   3. the IODA_TEST_CONTAINER environment variable
 ///
 /// When none of these is present this is a no-op and the obs space falls through to the
@@ -131,7 +133,9 @@ inline void applyContainerDefault(const eckit::Configuration & topLevelConf,
 
   std::string container;
   bool fromEnvironment = false;
-  if (!topLevelConf.get("obs data container", container)) {
+  const bool haveSection = topLevelConf.isSubConfiguration("observations") &&
+      topLevelConf.getSubConfiguration("observations").get("obs data container", container);
+  if (!haveSection) {
     const char * envContainer = std::getenv("IODA_TEST_CONTAINER");
     if (envContainer == nullptr) return;
     container = envContainer;
@@ -156,6 +160,46 @@ inline void applyContainerDefault(const eckit::Configuration & topLevelConf,
     checkObsSpaceNotChained(obsConf, container);
     if (!outputTag.empty()) tagObsOutputFile(obsConf, outputTag);
   }
+}
+
+// -----------------------------------------------------------------------------
+/// \brief Return the observer configurations of a test configuration.
+///
+/// \details
+/// The test configuration must use the same "observations" layout as the applications,
+/// with the observers nested in an "observers" list:
+///
+///   observations:
+///     obs data container: OSDF   # optional, applies to every obs space
+///     max io pool size: 4        # optional, applies to every obs space
+///     observers:
+///       - obs space: ...
+///         test data: ...
+///
+/// A bare list of observers directly under "observations" is rejected.
+///
+/// The settings given in the "observations" section are folded into each observer's
+/// "obs space" configuration (as oops::ObsSpaces does), followed by the test-wide container
+/// default (see applyContainerDefault). Everything else in each observer configuration,
+/// such as "test data", is returned unchanged.
+///
+/// \param topLevelConf the whole test configuration (not the "observations" section)
+inline std::vector<eckit::LocalConfiguration> observerConfigs(
+    const eckit::Configuration & topLevelConf) {
+  if (!topLevelConf.isSubConfiguration("observations") ||
+      !topLevelConf.getSubConfiguration("observations").has("observers")) {
+    throw eckit::UserError("The test configuration must contain an 'observations' section "
+                           "with the observers listed under 'observations.observers'", Here());
+  }
+  const eckit::LocalConfiguration section(topLevelConf, "observations");
+  std::vector<eckit::LocalConfiguration> observers = section.getSubConfigurations("observers");
+  for (eckit::LocalConfiguration & observer : observers) {
+    eckit::LocalConfiguration obsSpaceConf(observer, "obs space");
+    oops::detail::applyObsSpaceDefaults(section, obsSpaceConf);
+    applyContainerDefault(topLevelConf, obsSpaceConf);
+    observer.set("obs space", obsSpaceConf);
+  }
+  return observers;
 }
 
 }  // namespace test

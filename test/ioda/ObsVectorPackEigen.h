@@ -43,14 +43,13 @@ namespace test {
 /// - norm of a random vector with mask applied is different from the same vector
 ///   before mask application;
 void testPackEigen() {
-  std::vector<eckit::LocalConfiguration> conf;
-  ::test::TestEnvironment::config().get("observations", conf);
+  const std::vector<eckit::LocalConfiguration> conf =
+    observerConfigs(::test::TestEnvironment::config());
   const util::TimeWindow timeWindow
     (::test::TestEnvironment::config().getSubConfiguration("time window"));
 
   for (std::size_t jj = 0; jj < conf.size(); ++jj) {
-     eckit::LocalConfiguration obsconf(conf[jj], "obs space");
-     applyContainerDefault(::test::TestEnvironment::config(), obsconf);
+     const eckit::LocalConfiguration obsconf(conf[jj], "obs space");
      ioda::ObsSpace obsdb(obsconf, oops::mpi::world(), timeWindow, oops::mpi::myself());
 
      const size_t rank = obsdb.distribution()->rank();

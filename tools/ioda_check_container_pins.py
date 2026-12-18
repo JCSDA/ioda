@@ -9,16 +9,17 @@ under either container, ctest would stay green while the coverage disappeared.
 Two ways for a test to state its container are legitimate, and this script accepts both:
 
   * the YAML names it -- either per obs space ("use data frame container"), or once for
-    the whole file ("obs data container"). The section-level key is read from the
-    "observations" mapping by oops::ObsSpaces, but from the top level of the file by
-    ioda::test::applyContainerDefault and by the deprecated-sequence path in
-    oops ObsTestsFixture. Which one applies depends on the driver, and a key in the wrong
-    place is a silent no-op, so the placement is checked against the file's shape.
+    the whole file ("obs data container" in the "observations" section). The
+    section-level key is only read from the "observations" section; anywhere else it is
+    a silent no-op, so a key in any other place does not count as a pin.
 
   * the ctest registration names it, by setting IODA_TEST_CONTAINER. That is how one
     container-agnostic YAML gets registered twice, once per container. Such a file must
     NOT also name a container, because both YAML forms outrank the environment variable
     and would quietly collapse the pair onto one container.
+
+The script also rejects a test YAML whose "observations" section is a bare list of
+observers: the observers must be nested under "observations.observers".
 
 Run it with no arguments, from anywhere:
 
@@ -96,17 +97,23 @@ def obs_spaces(node):
 
 
 def section_pin(doc):
-    """Where a section-level 'obs data container' would take effect for this file, if set.
+    """Whether this file sets a section-level 'obs data container' that takes effect.
 
-    oops::ObsSpaces reads it from the 'observations' mapping; applyContainerDefault and
-    the deprecated-sequence path read it from the top level. Returns (found, where).
+    The key is only read from the 'observations' section. Returns (found, where), where
+    'where' is None when the file has no 'observations' section to put the key in.
     """
-    if not isinstance(doc, dict):
-        return False, None
-    observations = doc.get('observations')
+    observations = doc.get('observations') if isinstance(doc, dict) else None
     if isinstance(observations, dict):
         return SECTION in observations, "in the 'observations' section"
-    return SECTION in doc, 'at the top level'
+    return False, None
+
+
+def _observations_layout_error(rel, doc):
+    """The observers must be nested under 'observations.observers', not listed bare."""
+    if isinstance(doc, dict) and isinstance(doc.get('observations'), list):
+        return ("%s: 'observations' is a bare list of observers. Nest the list under an "
+                "'observers' key: 'observations: {observers: [...]}'." % rel)
+    return None
 
 
 def _registration_owned_error(rel, n_reg, names_a_container):
@@ -126,10 +133,12 @@ def _yaml_owned_error(rel, spaces, has_section, where):
     missing = [s.get('name', '<unnamed>') for s in spaces if PIN not in s]
     if not missing:
         return None
+    remedy = "Add '%s: true|false' to each" % PIN
+    if where:
+        remedy += ", or a single '%s' %s of this file" % (SECTION, where)
     return ("%s: %d obs space(s) state no container and would follow the '%s' parameter "
-            "default: %s. Add '%s: true|false' to each, or a single '%s' %s of this file."
-            % (rel, len(missing), PIN, ', '.join(repr(m) for m in missing),
-               PIN, SECTION, where))
+            "default: %s. %s."
+            % (rel, len(missing), PIN, ', '.join(repr(m) for m in missing), remedy))
 
 
 def check_file(path, rel, regs):
@@ -140,6 +149,10 @@ def check_file(path, rel, regs):
     except (OSError, yaml.YAMLError) as exc:
         # Report and keep going, so one bad file does not hide the rest.
         return '%s: cannot read: %s' % (rel, exc), 0
+
+    layout_error = _observations_layout_error(rel, doc)
+    if layout_error:
+        return layout_error, 0
 
     spaces = obs_spaces(doc)
     if not spaces:
@@ -177,8 +190,8 @@ def main():
     checked = sum(n for _, n in results)
 
     if errors:
-        print('FAIL: %d file(s) leave an obs space on the container default\n'
-              % len(errors))
+        print('FAIL: %d file(s) use a bare observations list or leave an obs space on the '
+              'container default\n' % len(errors))
         for e in errors:
             print('  ' + e + '\n')
         return 1

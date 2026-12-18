@@ -62,7 +62,7 @@ TEST(test_obsspace_construct)
   call config%get_or_die("time window", timewinconfig)
 
   !> allocate all ObsSpaces
-  call config%get_or_die("observations", obsconfigs)
+  call config%get_or_die("observations.observers", obsconfigs)
   allocate(obsspace(size(obsconfigs)))
   do iobstype = 1, size(obsconfigs)
     !> get the obs space and test data config pair for this ObsSpace
@@ -143,7 +143,7 @@ TEST(test_obsspace_get_db_put_db)
   call timewinconfig%get_or_die("end", winendstr)
 
   !> allocate all ObsSpaces
-  call config%get_or_die("observations", obsconfigs)
+  call config%get_or_die("observations.observers", obsconfigs)
   allocate(obsspace(size(obsconfigs)))
   do iobstype = 1, size(obsconfigs)
     !> get the obs space config for this ObsSpace

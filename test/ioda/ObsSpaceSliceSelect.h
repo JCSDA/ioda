@@ -55,12 +55,10 @@ CASE("ioda/ObsSpace/testSliceSelect") {
   const auto & topLevelConf = ::test::TestEnvironment::config();
   const util::TimeWindow timeWindow(topLevelConf.getSubConfiguration("time window"));
 
-  std::vector<eckit::LocalConfiguration> confs;
-  topLevelConf.get("observations", confs);
+  const std::vector<eckit::LocalConfiguration> confs = observerConfigs(topLevelConf);
 
   for (const eckit::LocalConfiguration & conf : confs) {
-    eckit::LocalConfiguration obsconf(conf, "obs space");
-    applyContainerDefault(topLevelConf, obsconf);
+    const eckit::LocalConfiguration obsconf(conf, "obs space");
     const eckit::LocalConfiguration testconf(conf, "test data");
     const std::string group = testconf.getString("group");
     const std::string name = testconf.getString("name");

@@ -4,52 +4,53 @@ time window:
   end: "2018-04-15T03:00:00Z"
 
 observations:
-- obs space: &aircraft_space
-    name: "Aircraft"
-    use data frame container: false
-    simulated variables: ['airTemperature']
-    obsdatain:
-      engine:
-        type: ODB
-        obsfile: "Data/testinput_tier_1/aircraft.odb"
-        mapping file: ../share/test/testinput/odb_default_name_map.yaml
-        query file: ../share/test/testinput/iodatest_odb_aircraft.yaml
-    io pool:
-      reader name: SinglePool
-      work directory: testwork/obsspace_odc_reader_pool
-  test data: &aircraft_test_data
-    gnlocs: 157
-    gnlocs outside time window: 43
-    gnlocs rejected by qc: 0
-    nlocs from source: 200
-    nrecs: 157
-    obs perturbations seed: 0
-    expected group variables: []
-    expected sort variable: ""
-    expected sort order: "ascending"
-    variables for get test:
-      - name: "latitude"
-        group: "MetaData"
-        type: "float"
-        norm: 516.381719370864
+  observers:
+  - obs space: &aircraft_space
+      name: "Aircraft"
+      use data frame container: false
+      simulated variables: ['airTemperature']
+      obsdatain:
+        engine:
+          type: ODB
+          obsfile: "Data/testinput_tier_1/aircraft.odb"
+          mapping file: ../share/test/testinput/odb_default_name_map.yaml
+          query file: ../share/test/testinput/iodatest_odb_aircraft.yaml
+      io pool:
+        reader name: SinglePool
+        work directory: testwork/obsspace_odc_reader_pool
+    test data: &aircraft_test_data
+      gnlocs: 157
+      gnlocs outside time window: 43
+      gnlocs rejected by qc: 0
+      nlocs from source: 200
+      nrecs: 157
+      obs perturbations seed: 0
+      expected group variables: []
+      expected sort variable: ""
+      expected sort order: "ascending"
+      variables for get test:
+        - name: "latitude"
+          group: "MetaData"
+          type: "float"
+          norm: 516.381719370864
 
-      - name: "longitude"
-        group: "MetaData"
-        type: "float"
-        norm: 1077.97295968985
+        - name: "longitude"
+          group: "MetaData"
+          type: "float"
+          norm: 1077.97295968985
 
-      - name: "airTemperature"
-        group: "ObsValue"
-        type: "float"
-        norm: 2976.96363204444
-    tolerance:
-      - 1.0e-7
-    variables for putget test: []
+        - name: "airTemperature"
+          group: "ObsValue"
+          type: "float"
+          norm: 2976.96363204444
+      tolerance:
+        - 1.0e-7
+      variables for putget test: []
 
-- obs space:
-    <<: *aircraft_space
-    name: "Aircraft (OSDF)"
-    distribution:
-      name: Identity
-    use data frame container: true
-  test data: *aircraft_test_data
+  - obs space:
+      <<: *aircraft_space
+      name: "Aircraft (OSDF)"
+      distribution:
+        name: Identity
+      use data frame container: true
+    test data: *aircraft_test_data

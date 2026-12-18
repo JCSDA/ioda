@@ -7,8 +7,6 @@ time window:
 # the number of PE in the ecbuild_add_test in the ../CMakeLists.txt file,
 # then the expected indices below need to change accordingly.
 
-observations:
-
 obs space:
   name: RoundRobin, with extension
   use data frame container: false
