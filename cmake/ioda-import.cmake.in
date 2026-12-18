@@ -38,7 +38,7 @@ if(NOT fckit_FOUND)
 endif()
 
 if(NOT oops_FOUND)
-    find_dependency( oops 1.0.0 REQUIRED )
+    find_dependency( oops 1.14.0 REQUIRED )
 endif()
 
 if(NOT Eigen3_FOUND)
