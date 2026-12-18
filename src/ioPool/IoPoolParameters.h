@@ -46,9 +46,7 @@ class IoPoolParameters : public oops::Parameters {
 
  public:
     /// maximum pool size in number of MPI processes
-    /// The default for now is 4, but this is open for debate as we collect
-    /// more performance data.
-    oops::Parameter<int> maxPoolSize{"max pool size", 4, this};
+    oops::Parameter<int> maxPoolSize{"max pool size", 64, this};
 
     /// maximum file size in megabytes
     oops::OptionalParameter<std::size_t> maxFileSize{"max file size", this};

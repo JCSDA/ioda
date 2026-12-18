@@ -32,8 +32,8 @@ ObsIoPool::ObsIoPool(
   int myColor;
   if (rankAll == 0) {
     // Determine the target pool size. The io pool parameter, maxPoolSize, is
-    // where the default maximum pool size (currently 4) is set. The target pool
-    // size will be the minimum of the maximum pool size spec and the number of
+    // where the default maximum pool size is set. The target pool size
+    // will be the minimum of the maximum pool size spec and the number of
     // available mpi tasks.
     int targetPoolSize = configParams_.maxPoolSize.value();
     if (sizeAll < targetPoolSize) {

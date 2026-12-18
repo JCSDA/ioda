@@ -79,8 +79,9 @@ constructor tests:
         comm pool rank: 3
         in io pool: false
 
-- name: "Pool size 4 (default)" 
+- name: "Pool size 4" 
   io pool:
+    max pool size: 4
   test data:
     mpi size1:
       rank0:
