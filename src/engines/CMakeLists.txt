@@ -9,5 +9,4 @@ set(IODA_ENGINES_TEST_SOURCE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/test/ioda)
 
 add_subdirectory(ioda)
 add_subdirectory(test)
-add_subdirectory(Examples)
 
