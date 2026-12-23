@@ -75,10 +75,12 @@ void collectObs(const std::unique_ptr<ObsIoPool::ObsIoPool> & obsIoPool,
   if (preserveInputs) {
     ioda::reader::distributeObs(selectedRanksParams, obsIoPool->commAll(), obsGroupVarList,
                                 inOspaceDist, inOsdf,
-                                outOspaceDist, outOsdf, recNums);
+                                outOspaceDist, outOsdf, recNums,
+                                obsIoPool->maxBatchSize());
   } else {
     ioda::reader::distributeObs(selectedRanksParams, obsIoPool->commAll(), obsGroupVarList,
-                                inOspaceDist, inOsdf, recNums);
+                                inOspaceDist, inOsdf, recNums,
+                                obsIoPool->maxBatchSize());
   }
   oops::Log::trace() << "writer::collectObs end" << std::endl;
 }

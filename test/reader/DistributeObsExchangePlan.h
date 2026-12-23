@@ -30,6 +30,7 @@
 #include "ioda/distribution/Distribution.h"
 #include "ioda/distribution/DistributionFactory.h"
 #include "ioda/distribution/IdentityDistribution.h"
+#include "ioda/ioPool/IoPoolParameters.h"
 #include "ioda/ioPool/ReaderPoolUtils.h"
 #include "ioda/reader/distribute/distributeObs.hpp"
 #include "ioda/reader/distribute/osdfDistributeUtils.hpp"
@@ -88,6 +89,7 @@ inline std::string stationOf(const int id) { return "sta" + std::to_string((id /
 inline std::int64_t dateTimeOf(const int id) { return 1782950400 + 60 * std::int64_t{id}; }
 inline float obsValueOf(const int id) { return 200.0f + 0.5f * static_cast<float>(id); }
 inline int qcOf(const int id) { return (id * 3) % 17; }
+inline int countOf(const int id) { return (id * 5) % 13; }
 inline char flagOf(const int id) { return static_cast<char>('a' + id % 26); }
 // Strings of varying length, including empty ones.
 inline std::string commentOf(const int id) {
@@ -95,14 +97,16 @@ inline std::string commentOf(const int id) {
   return "c" + std::to_string(id) + std::string(id % 3, 'z');
 }
 
-// A frame holding the rows with the given ids, with one column of each OSDF column type.
+// A frame holding the rows with the given ids, with at least one column of each OSDF column
+// type. There are three int columns, so that moving them in batches of two leaves a shorter
+// last batch.
 inline std::unique_ptr<osdf::IFrame> makeFrame(const std::string & frameType,
                                                const std::vector<int> & ids) {
   std::unique_ptr<osdf::IFrame> frame = osdf::createIFrame(frameType);
   std::vector<float> lat, lon, obsValue;
   std::vector<std::string> station, comment;
   std::vector<std::int64_t> dateTime;
-  std::vector<int> qc;
+  std::vector<int> qc, count;
   std::vector<char> flag;
   for (const int id : ids) {
     lat.push_back(latitudeOf(id));
@@ -111,6 +115,7 @@ inline std::unique_ptr<osdf::IFrame> makeFrame(const std::string & frameType,
     dateTime.push_back(dateTimeOf(id));
     obsValue.push_back(obsValueOf(id));
     qc.push_back(qcOf(id));
+    count.push_back(countOf(id));
     flag.push_back(flagOf(id));
     comment.push_back(commentOf(id));
   }
@@ -123,6 +128,7 @@ inline std::unique_ptr<osdf::IFrame> makeFrame(const std::string & frameType,
   frame->appendNewColumn("PreQC/brightnessTemperature", qc, "");
   frame->appendNewColumn("DiagnosticFlags/flag", flag, "");
   frame->appendNewColumn("MetaData/comment", comment, "");
+  frame->appendNewColumn("DiagnosticFlags/count", count, "");
   return frame;
 }
 
@@ -325,10 +331,12 @@ inline void checkRecordsOnOneRank(const eckit::mpi::Comm & comm, const osdf::IFr
 // moved to the target distribution. Both distributeObs overloads are checked.
 inline void checkReaderCase(const std::string & frameType, const Holdings holdings,
                             const std::string & targetName, const bool grouping,
+                            const std::size_t maxBatchSize,
                             FailureCounter & failures) {
   const eckit::mpi::Comm & comm = oops::mpi::world();
   const std::string context = "reader, " + frameType + ", holdings " + name(holdings) +
-      ", target " + targetName + (grouping ? ", grouping" : "");
+      ", target " + targetName + (grouping ? ", grouping" : "") + ", max batch size " +
+      std::to_string(maxBatchSize);
   const std::vector<int> ids = localRowIds(holdings, comm.rank());
   const std::unique_ptr<DistributionParametersBase> params =
       makeDistParams(targetName, writerRanks(comm.size()));
@@ -346,7 +354,8 @@ inline void checkReaderCase(const std::string & frameType, const Holdings holdin
   std::shared_ptr<Distribution> outDist;
   std::unique_ptr<osdf::IFrame> out = osdf::createIFrame(frameType);
   std::vector<std::size_t> outRecNums;
-  reader::distributeObs(*params, comm, groupVars, inDist, in, outDist, out, outRecNums);
+  reader::distributeObs(*params, comm, groupVars, inDist, in, outDist, out, outRecNums,
+                        maxBatchSize);
   compareFrames(*out, *ref, context + ", preserve inputs", failures);
   failures.check(outRecNums == refRecNums, context + ", preserve inputs", "record numbers");
   failures.check(outDist && outDist->name() == targetName, context, "output distribution");
@@ -358,7 +367,8 @@ inline void checkReaderCase(const std::string & frameType, const Holdings holdin
   std::unique_ptr<osdf::IFrame> inOut = makeFrame(frameType, ids);
   std::shared_ptr<Distribution> inOutDist = makeIdentity(comm, inOut->numRows());
   std::vector<std::size_t> inOutRecNums;
-  reader::distributeObs(*params, comm, groupVars, inOutDist, inOut, inOutRecNums);
+  reader::distributeObs(*params, comm, groupVars, inOutDist, inOut, inOutRecNums,
+                        maxBatchSize);
   compareFrames(*inOut, *ref, context + ", replace inputs", failures);
   failures.check(inOutRecNums == refRecNums, context + ", replace inputs", "record numbers");
 
@@ -379,10 +389,12 @@ inline void checkReaderCase(const std::string & frameType, const Holdings holdin
 // collected onto the writer ranks with SelectedRanks, using the ObsSpace's distribution as the
 // input distribution, as collectObs does.
 inline void checkWriterCase(const std::string & frameType, const Holdings holdings,
-                            const std::string & firstTarget, FailureCounter & failures) {
+                            const std::string & firstTarget,
+                            const std::size_t maxBatchSize,
+                            FailureCounter & failures) {
   const eckit::mpi::Comm & comm = oops::mpi::world();
   const std::string context = "writer, " + frameType + ", holdings " + name(holdings) +
-      ", from " + firstTarget;
+      ", from " + firstTarget + ", max batch size " + std::to_string(maxBatchSize);
   const std::vector<int> ids = localRowIds(holdings, comm.rank());
   const std::unique_ptr<DistributionParametersBase> firstParams = makeDistParams(firstTarget);
   const std::unique_ptr<DistributionParametersBase> writerParams =
@@ -394,7 +406,8 @@ inline void checkWriterCase(const std::string & frameType, const Holdings holdin
     frame = makeFrame(frameType, ids);
     dist = makeIdentity(comm, frame->numRows());
     std::vector<std::size_t> recNums;
-    reader::distributeObs(*firstParams, comm, {}, dist, frame, recNums);
+    reader::distributeObs(*firstParams, comm, {}, dist, frame, recNums,
+                          IoPool::kDefaultMaxBatchSize);
     dist->computePatchLocs();
   };
   std::shared_ptr<Distribution> inDist, inDistCopy;
@@ -412,14 +425,15 @@ inline void checkWriterCase(const std::string & frameType, const Holdings holdin
   std::unique_ptr<osdf::IFrame> out = osdf::createIFrame(frameType);
   std::vector<std::size_t> outRecNums;
   reader::distributeObs(*writerParams, comm, kGroupingVars, inDist, in, outDist, out,
-                        outRecNums);
+                        outRecNums, maxBatchSize);
   compareFrames(*out, *ref, context + ", preserve inputs", failures);
   failures.check(outRecNums == refRecNums, context + ", preserve inputs", "record numbers");
   compareFrames(*in, *inCopy, context + ", input after preserve inputs", failures);
 
   // Overload that replaces its inputs.
   std::vector<std::size_t> inOutRecNums;
-  reader::distributeObs(*writerParams, comm, kGroupingVars, inDistCopy, inCopy, inOutRecNums);
+  reader::distributeObs(*writerParams, comm, kGroupingVars, inDistCopy, inCopy, inOutRecNums,
+                        maxBatchSize);
   compareFrames(*inCopy, *ref, context + ", replace inputs", failures);
   failures.check(inOutRecNums == refRecNums, context + ", replace inputs", "record numbers");
 
@@ -447,11 +461,12 @@ inline void testReaderPath() {
   FailureCounter failures;
   for (const std::string & frameType : frameTypes()) {
     for (const Holdings holdings : allHoldings()) {
-      checkReaderCase(frameType, holdings, "RoundRobin", false, failures);
-      checkReaderCase(frameType, holdings, "RoundRobin", true, failures);
-      checkReaderCase(frameType, holdings, "Halo", false, failures);
-      checkReaderCase(frameType, holdings, "InefficientDistribution", false, failures);
-      checkReaderCase(frameType, holdings, "SelectedRanks", true, failures);
+      const std::size_t size = IoPool::kDefaultMaxBatchSize;
+      checkReaderCase(frameType, holdings, "RoundRobin", false, size, failures);
+      checkReaderCase(frameType, holdings, "RoundRobin", true, size, failures);
+      checkReaderCase(frameType, holdings, "Halo", false, size, failures);
+      checkReaderCase(frameType, holdings, "InefficientDistribution", false, size, failures);
+      checkReaderCase(frameType, holdings, "SelectedRanks", true, size, failures);
     }
   }
   expectNoFailures(failures);
@@ -461,12 +476,63 @@ inline void testWriterPath() {
   FailureCounter failures;
   for (const std::string & frameType : frameTypes()) {
     for (const Holdings holdings : allHoldings()) {
-      checkWriterCase(frameType, holdings, "RoundRobin", failures);
-      checkWriterCase(frameType, holdings, "Halo", failures);
-      checkWriterCase(frameType, holdings, "InefficientDistribution", failures);
+      const std::size_t size = IoPool::kDefaultMaxBatchSize;
+      checkWriterCase(frameType, holdings, "RoundRobin", size, failures);
+      checkWriterCase(frameType, holdings, "Halo", size, failures);
+      checkWriterCase(frameType, holdings, "InefficientDistribution", size, failures);
     }
   }
   expectNoFailures(failures);
+}
+
+// A max batch size of 1 moves one column per exchange, so a type with several columns takes
+// several exchanges (with the default, all of a type's columns go in one). How the columns are
+// moved does not depend on the distribution, so one distribution is enough for each path: the
+// reader's and the writer's. The checks that only depend on where the rows go are not repeated.
+//
+// The other size is twice the most rows any rank moves when rank 0 holds every row (17). The
+// ranks do not move the same number of rows (with the uneven holdings, rank 0 moves 13, the even
+// ranks 5 and the odd ranks none), but all of them take part in the same exchanges, and the
+// three int columns are moved in a batch of two and then a batch of one.
+inline void testSmallMaxBatchSize() {
+  FailureCounter failures;
+  for (const std::string & frameType : frameTypes()) {
+    for (const Holdings holdings : allHoldings()) {
+      for (const std::size_t size : {std::size_t{1}, std::size_t{34}}) {
+        checkReaderCase(frameType, holdings, "RoundRobin", true, size, failures);
+        checkWriterCase(frameType, holdings, "RoundRobin", size, failures);
+      }
+    }
+  }
+  expectNoFailures(failures);
+}
+
+// The max batch size is set in the "io pool" section of the YAML, and has a default.
+inline void testMaxBatchSizeParameter() {
+  IoPool::IoPoolParameters defaults;
+  defaults.validateAndDeserialize(eckit::LocalConfiguration());
+  EXPECT_EQUAL(defaults.maxBatchSize.value(), IoPool::kDefaultMaxBatchSize);
+
+  eckit::LocalConfiguration config;
+  config.set("max batch size", 12345);
+  IoPool::IoPoolParameters set;
+  set.validateAndDeserialize(config);
+  EXPECT_EQUAL(set.maxBatchSize.value(), std::size_t{12345});
+}
+
+// A max batch size that differs between ranks would make them take part in different exchanges,
+// so distributeObs stops, on every rank, instead.
+inline void testMaxBatchSizeMustMatch() {
+  const eckit::mpi::Comm & comm = oops::mpi::world();
+  if (comm.size() < 2) return;
+  const std::unique_ptr<DistributionParametersBase> params = makeDistParams("RoundRobin");
+  std::unique_ptr<osdf::IFrame> frame =
+      makeFrame("FrameRows", localRowIds(Holdings::Uneven, comm.rank()));
+  std::shared_ptr<Distribution> dist = makeIdentity(comm, frame->numRows());
+  std::vector<std::size_t> recNums;
+  EXPECT_THROWS_AS(reader::distributeObs(*params, comm, {}, dist, frame, recNums,
+                                         static_cast<std::size_t>(comm.rank()) + 1),
+                   eckit::Exception);
 }
 
 }  // namespace distributeobsexchangeplan
@@ -487,6 +553,12 @@ class DistributeObsExchangePlan : public oops::Test {
       { distributeobsexchangeplan::testReaderPath(); });
     ts.emplace_back(CASE("ioda/DistributeObsExchangePlan/testWriterPath")
       { distributeobsexchangeplan::testWriterPath(); });
+    ts.emplace_back(CASE("ioda/DistributeObsExchangePlan/testSmallMaxBatchSize")
+      { distributeobsexchangeplan::testSmallMaxBatchSize(); });
+    ts.emplace_back(CASE("ioda/DistributeObsExchangePlan/testMaxBatchSizeParameter")
+      { distributeobsexchangeplan::testMaxBatchSizeParameter(); });
+    ts.emplace_back(CASE("ioda/DistributeObsExchangePlan/testMaxBatchSizeMustMatch")
+      { distributeobsexchangeplan::testMaxBatchSizeMustMatch(); });
   }
 
   void clear() const override {}

@@ -46,6 +46,11 @@ class ObsIoPool : public util::Printable {
   ///          pool on the ranks outside the pool.
   int poolSize() const { return poolSize_; }
 
+  /// \brief return the limit on the values moved per exchange when obs are collected onto the pool
+  std::size_t maxBatchSize() const {
+    return configParams_.maxBatchSize.value();
+  }
+
   /// \brief print the ObsIoPool object
   /// \param os output stream
   void print(std::ostream & os) const override;

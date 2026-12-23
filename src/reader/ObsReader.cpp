@@ -23,6 +23,7 @@
 #include "ioda/distribution/Distribution.h"
 #include "ioda/distribution/DistributionFactory.h"
 #include "ioda/distribution/DistributionParametersBase.h"
+#include "ioda/ioPool/IoPoolParameters.h"
 #include "ioda/ObsDataIoParameters.h"
 #include "ioda/reader/distribute/distributeObs.hpp"
 #include "ioda/reader/filter/filterObs.hpp"
@@ -193,7 +194,8 @@ void obsRead(const std::vector<eckit::LocalConfiguration>& dataInParams,
   ospaceDist = DistributionFactory::create(commAll, *identityDistParams);
   ospaceDist->setNumberLocations(destOsdf->numRows());
   std::vector<std::size_t> recNums;
-  distributeObs(distParams, commAll, obsGroupVarList, ospaceDist, destOsdf, recNums);
+  distributeObs(distParams, commAll, obsGroupVarList, ospaceDist, destOsdf, recNums,
+                ioPoolParams.maxBatchSize.value());
 
   // Record the stats that describe the locations on this rank.
   setLocalSourceStats(*destOsdf, std::move(recNums), obsSourceStats);

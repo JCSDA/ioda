@@ -91,7 +91,7 @@ std::vector<std::size_t> selectRows(const Selection selection,
   return rows;
 }
 
-// Column values for testing exchangeColumn. Each value is built from the rank holding the row
+// Column values for testing exchangeColumns. Each value is built from the rank holding the row
 // and the row's local index, so any rank can work out what it should receive for a global row
 // from that row's source tag.
 template <typename T> T columnValue(int rank, std::size_t row);
@@ -128,8 +128,9 @@ const char * name(const Selection selection) {
   return "";
 }
 
-// Exchange a column of type T with the plan and check every rank got the values of the rows it
-// selected, in its order. With allEmpty, every value is an empty string (string columns only).
+// Exchange a single column of type T with the plan and check every rank got the values of the
+// rows it selected, in its order. With allEmpty, every value is an empty string (string columns
+// only).
 template <typename T>
 void checkColumnExchange(const reader::RowExchangePlan & plan,
                          const std::vector<std::int64_t> & globalTags,
@@ -141,14 +142,47 @@ void checkColumnExchange(const reader::RowExchangePlan & plan,
   for (std::size_t i = 0; i < numLocal; ++i) {
     local[i] = allEmpty ? T() : columnValue<T>(comm.rank(), i);
   }
-  std::vector<T> out;
-  reader::exchangeColumn(comm, plan, local, out);
+  std::vector<std::vector<T>> outCols;
+  reader::exchangeColumns(comm, plan, std::vector<std::vector<T>>{local}, outCols);
+  failures.check(outCols.size() == 1, context, "number of columns");
+  const std::vector<T> out = outCols.empty() ? std::vector<T>() : outCols[0];
   failures.check(out.size() == localLocIndices.size(), context, "column length");
   for (std::size_t i = 0; i < std::min(out.size(), localLocIndices.size()); ++i) {
     const std::int64_t tag = globalTags[localLocIndices[i]];
     const T expected = allEmpty ? T() :
         columnValue<T>(reader::sourceTagRank(tag), reader::sourceTagLocalRow(tag));
     failures.check(out[i] == expected, context, "column value in output row " + std::to_string(i));
+  }
+}
+
+// Exchange several columns of type T at once with exchangeColumns and check each one holds the
+// values of the rows this rank selected, in its order. Column c is offset from column 0 so that
+// values landing in the wrong column are detected.
+template <typename T>
+void checkColumnsExchange(const reader::RowExchangePlan & plan,
+                          const std::vector<std::int64_t> & globalTags,
+                          const std::vector<std::size_t> & localLocIndices,
+                          const std::size_t numLocal, const std::size_t numColumns,
+                          const std::string & context, FailureCounter & failures) {
+  const eckit::mpi::Comm & comm = oops::mpi::world();
+  std::vector<std::vector<T>> local(numColumns, std::vector<T>(numLocal));
+  for (std::size_t c = 0; c < numColumns; ++c) {
+    for (std::size_t i = 0; i < numLocal; ++i) {
+      local[c][i] = columnValue<T>(comm.rank(), i + c);
+    }
+  }
+  std::vector<std::vector<T>> out;
+  reader::exchangeColumns(comm, plan, local, out);
+  failures.check(out.size() == numColumns, context, "number of columns");
+  for (std::size_t c = 0; c < std::min(out.size(), numColumns); ++c) {
+    failures.check(out[c].size() == localLocIndices.size(), context, "column length");
+    for (std::size_t i = 0; i < std::min(out[c].size(), localLocIndices.size()); ++i) {
+      const std::int64_t tag = globalTags[localLocIndices[i]];
+      const T expected =
+          columnValue<T>(reader::sourceTagRank(tag), reader::sourceTagLocalRow(tag) + c);
+      failures.check(out[c][i] == expected, context,
+                     "column " + std::to_string(c) + " value in output row " + std::to_string(i));
+    }
   }
 }
 
@@ -220,7 +254,7 @@ void checkExchange(const Holdings holdings, const GatherOrder gatherOrder,
     failures.check(anyReordered == 1, context, "no rank needed reordering");
   }
 
-  // Move a column of each OSDF column type with exchangeColumn.
+  // Move a single column of each OSDF column type.
   checkColumnExchange<int>(plan, globalTags, localLocIndices, numLocal,
                            context + ", int", failures);
   checkColumnExchange<std::int64_t>(plan, globalTags, localLocIndices, numLocal,
@@ -231,6 +265,40 @@ void checkExchange(const Holdings holdings, const GatherOrder gatherOrder,
                             context + ", char", failures);
   checkColumnExchange<std::string>(plan, globalTags, localLocIndices, numLocal,
                                    context + ", string", failures);
+
+  // Move several columns at once, including none. (One column is covered by checkColumnExchange.)
+  for (const std::size_t numColumns : {std::size_t{0}, std::size_t{3}}) {
+    const std::string cols = context + ", " + std::to_string(numColumns) + " columns";
+    checkColumnsExchange<int>(plan, globalTags, localLocIndices, numLocal, numColumns,
+                              cols + ", int", failures);
+    checkColumnsExchange<std::int64_t>(plan, globalTags, localLocIndices, numLocal, numColumns,
+                                       cols + ", int64", failures);
+    checkColumnsExchange<float>(plan, globalTags, localLocIndices, numLocal, numColumns,
+                                cols + ", float", failures);
+    checkColumnsExchange<char>(plan, globalTags, localLocIndices, numLocal, numColumns,
+                               cols + ", char", failures);
+    checkColumnsExchange<std::string>(plan, globalTags, localLocIndices, numLocal, numColumns,
+                                      cols + ", string", failures);
+  }
+
+  // The batch size is set from the largest number of rows any rank moves, so this must be the
+  // same on every rank (see testColumnsPerBatch for how it is used).
+  std::size_t maxRows = std::max(plan.numSendRows(), plan.numRecvRows());
+  comm.allReduceInPlace(maxRows, eckit::mpi::max());
+  failures.check(plan.maxExchangeRows == maxRows, context, "maxExchangeRows");
+}
+
+// How many columns fit in a batch, given the largest number of rows any rank sends or receives.
+void testColumnsPerBatch() {
+  reader::RowExchangePlan plan;
+  plan.maxExchangeRows = 10;
+  EXPECT_EQUAL(plan.columnsPerBatch(100), std::size_t{10});  // exactly fills the limit
+  EXPECT_EQUAL(plan.columnsPerBatch(105), std::size_t{10});  // the remainder holds no more column
+  EXPECT_EQUAL(plan.columnsPerBatch(10), std::size_t{1});
+  EXPECT_EQUAL(plan.columnsPerBatch(1), std::size_t{1});     // a column is always moved, even if
+  EXPECT_EQUAL(plan.columnsPerBatch(0), std::size_t{1});     // it alone exceeds the limit
+  plan.maxExchangeRows = 0;                                  // no rows on any rank
+  EXPECT_EQUAL(plan.columnsPerBatch(100), std::size_t{100});
 }
 
 void testSourceTags() {
@@ -295,6 +363,8 @@ class RowExchangePlan : public oops::Test {
       { testAllCombinations(); });
     ts.emplace_back(CASE("ioda/RowExchangePlan/testAllEmptyStrings")
       { testAllEmptyStrings(); });
+    ts.emplace_back(CASE("ioda/RowExchangePlan/testColumnsPerBatch")
+      { testColumnsPerBatch(); });
   }
 
   void clear() const override {}

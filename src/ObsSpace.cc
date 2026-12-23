@@ -1021,7 +1021,8 @@ void ObsSpace::redistribute(const eckit::Configuration & redistributeConfig) {
       distParams->applyObsGrouping() ? this->obs_group_vars() : noObsGroupVars;
   std::vector<std::size_t> recNums;
   ioda::reader::distributeObs(*distParams, this->comm(), obsGroupVars,
-                              dist_, osdf_, recNums);
+                              dist_, osdf_, recNums,
+                              obs_params_->top_level_.ioPool.value().maxBatchSize.value());
   // Update the stats that describe the locations on this rank. The others describe the
   // obs source as a whole and do not change.
   ioda::reader::setLocalSourceStats(*osdf_, std::move(recNums), obs_src_stats_);

@@ -23,6 +23,7 @@
 #include "ioda/core/ObsSourceStats.h"
 #include "ioda/distribution/DistributionFactory.h"
 #include "ioda/distribution/IdentityDistribution.h"
+#include "ioda/ioPool/IoPoolParameters.h"
 #include "ioda/reader/distribute/distributeObs.hpp"
 #include "ioda/reader/ObsReader.hpp"
 #include "ioda/test/containers/OsdfTestUtils.h"
@@ -90,7 +91,8 @@ void testCalculateDistribution() {
                                                inOsdf,
                                                outDist,
                                                outOsdf,
-                                               outRecNums),
+                                               outRecNums,
+                                               IoPool::kDefaultMaxBatchSize),
                    eckit::Exception);
 
   // Pass the same distribution pointer and expect it to throw an exception
@@ -100,7 +102,8 @@ void testCalculateDistribution() {
                                                inOsdf,
                                                inDist,
                                                outOsdf,
-                                               outRecNums),
+                                               outRecNums,
+                                               IoPool::kDefaultMaxBatchSize),
                    eckit::Exception);
 
   // Pass the same OSDF container and expect it to throw an exception
@@ -110,7 +113,8 @@ void testCalculateDistribution() {
                                                inOsdf,
                                                outDist,
                                                inOsdf,
-                                               outRecNums),
+                                               outRecNums,
+                                               IoPool::kDefaultMaxBatchSize),
                    eckit::Exception);
 
   // Call the distributeObs function, passing a null inDist, and expect it to throw an exception
@@ -120,7 +124,8 @@ void testCalculateDistribution() {
                                                inOsdf,
                                                outDist,
                                                outOsdf,
-                                               outRecNums),
+                                               outRecNums,
+                                               IoPool::kDefaultMaxBatchSize),
                    eckit::Exception);
 
   // Now create inDist as IdentityDistribution and call the function again
@@ -135,7 +140,8 @@ void testCalculateDistribution() {
                              inOsdf,
                              outDist,
                              outOsdf,
-                             outRecNums);
+                             outRecNums,
+                             IoPool::kDefaultMaxBatchSize);
 
   // Make sure the input distribution and osdf were not modified
   EXPECT(inDist->name() == "Identity");
@@ -181,7 +187,8 @@ void testCalculateDistribution() {
                              obsGroupVarList,
                              inDist,
                              inOsdf,
-                             inOutRecNums);
+                             inOutRecNums,
+                             IoPool::kDefaultMaxBatchSize);
 
   // Make sure the input distribution and osdf were modified
   compareFrames(inOsdf, inputColumnNames, inputColumnTypes, refOutOsdf, refColumnNames,
@@ -221,7 +228,8 @@ void testSchemaMismatchStopsDistribution() {
   std::unique_ptr<osdf::IFrame> outFrame = std::make_unique<osdf::FrameRows>();
   std::vector<std::size_t> outRecNums;
   EXPECT_THROWS_AS(ioda::reader::distributeObs(*distParams, comm, {}, inDist, frame,
-                                               outDist, outFrame, outRecNums),
+                                               outDist, outFrame, outRecNums,
+                                               IoPool::kDefaultMaxBatchSize),
                    eckit::BadValue);
 }
 

@@ -7,10 +7,13 @@
 
 #include "ioda/reader/distribute/distributeObs.hpp"
 
+#include <algorithm>
 #include <cstdint>
+#include <map>
 #include <numeric>
 #include <string>
 #include <unordered_set>
+#include <variant>  // NOLINT(build/include_order): linter mis-identifies C++ header as C
 
 #include "eckit/exception/Exceptions.h"
 #include "eckit/mpi/Comm.h"
@@ -39,6 +42,7 @@ void distributeObs(const DistributionParametersBase & distParams,
                    std::shared_ptr<Distribution> & outDist,
                    std::unique_ptr<osdf::IFrame> & outOsdf,
                    std::vector<std::size_t> & outRecNums,
+                   const std::size_t maxBatchSize,
                    const bool preserveInputs) {
   oops::Log::trace() << "reader::distributeObs start" << std::endl;
   util::Timer timer("ioda::reader", "distributeObs");
@@ -51,10 +55,22 @@ void distributeObs(const DistributionParametersBase & distParams,
       "be the same in this mode");
   }
 
-  // The column loops below run a collective MPI operation once per column, so every MPI task
-  // must hold the same columns in the same order with the same types.
+  // The column loops below run collective MPI operations (one per column or batch of
+  // columns), so every MPI task must hold the same columns in the same order with the same types.
   osdfCheckSchemaAcrossRanks(*inOsdf, commAll, "distributeObs");
 
+  // The batches of columns are formed from maxBatchSize, so every MPI task must have the same
+  // value. If they did not, the tasks would not make the same exchanges and would stall each
+  // other, so stop with a message instead. The result is the same on every task, so they all
+  // stop together.
+  std::size_t smallestMaxBatchSize = 0;
+  std::size_t largestMaxBatchSize = 0;
+  commAll.allReduce(maxBatchSize, smallestMaxBatchSize, eckit::mpi::min());
+  commAll.allReduce(maxBatchSize, largestMaxBatchSize, eckit::mpi::max());
+  std::string msg
+    = "distributeObs: max batch size must be the same on all MPI tasks, but it ranges from "
+      + std::to_string(smallestMaxBatchSize) + " to " + std::to_string(largestMaxBatchSize);
+  ASSERT_MSG(smallestMaxBatchSize == largestMaxBatchSize, msg);
   // tempDistOut is the user-requested new distribution type (Step 4 of design, (now moved to top))
   std::shared_ptr<Distribution> tempDistOut = DistributionFactory::create(commAll, distParams);
 
@@ -223,33 +239,87 @@ void distributeObs(const DistributionParametersBase & distParams,
     globalOsdf->removeColumn(colName);
   }
 
-  // One column at a time, move the remaining columns from inOsdf to the ranks that selected
-  // their rows, and add them to tempRankOsdf (Step 8.) Each rank sends only the rows that
-  // other ranks selected, and receives only its own rows.
-  // It will run faster to remove columns from inOutOsdf if we walk backwards through
-  // the column list due to the way removeColumn() is implemented.
+  // (Step 8.) Move remaining columns from inOsdf to ranks that selected their rows, and add them
+  // to tempRankOsdf.
+  // Each rank sends only the rows other ranks selected, and receives only its own rows.
+  // Due to the way removeColumn() is implemented, it is faster to remove columns from
+  // inOutOsdf walking backwards through the column list.
+  //
+  // Columns are sent in batches of the same type, with a fixed number
+  // of columns and at most maxBatchSize entries per batch.
+  // The largest number of rows any rank moves (plan.maxExchangeRows) dictates the number of
+  // columns in a batch.
+  // One batch is sent per MPI exchange, with all ranks participating and synced by MPI barriers
+  // A rank sends an empty batch when it has no more data to send.
   const std::vector<std::string> inColNames = inOsdf->columnNames();
+  std::vector<std::string> exchangeNames;
   for (auto it = inColNames.rbegin(); it != inColNames.rend(); ++it) {
-    const std::string & colName = *it;
-    if (preserveInputs && computeColumns.find(colName) != computeColumns.end()) {
+    if (preserveInputs && computeColumns.find(*it) != computeColumns.end()) {
       // This column was already processed earlier, but wasn't removed, so skip it
       continue;
     }
-    osdf::FrameUtils::callWithSupportedType(
-      inOsdf->getColumnType(colName),
-      [&](auto typeDiscriminator) {
+    exchangeNames.push_back(*it);
+  }
+
+  // Positions in exchangeNames of the columns of each type, with the types in order of first use.
+  std::vector<osdf::consts::eDataTypes> typeOrder;
+  std::map<osdf::consts::eDataTypes, std::vector<std::size_t>> positionsByType;
+  for (std::size_t i = 0; i < exchangeNames.size(); ++i) {
+    const osdf::consts::eDataTypes dtype = inOsdf->getColumnType(exchangeNames[i]);
+    if (positionsByType.find(dtype) == positionsByType.end()) typeOrder.push_back(dtype);
+    positionsByType[dtype].push_back(i);
+  }
+
+  using ColumnValues = std::variant<std::vector<int>, std::vector<std::int64_t>,
+                                    std::vector<float>, std::vector<char>,
+                                    std::vector<std::string>>;
+  struct MovedColumn {
+    std::string unit;
+    ColumnValues values;
+  };
+  std::vector<MovedColumn> moved(exchangeNames.size());
+
+  const std::size_t columnsPerBatch = plan.columnsPerBatch(maxBatchSize);
+  for (const osdf::consts::eDataTypes dtype : typeOrder) {
+    const std::vector<std::size_t> &positions = positionsByType[dtype];
+    // Could also use columnsPerBatch for eString,
+    // but have no control of column size in memory.
+    // Buffer would be very large.
+    const std::size_t numColumnsToTransfer = (dtype == osdf::consts::eString) ? 1 : columnsPerBatch;
+
+    for (std::size_t first = 0; first < positions.size(); first += numColumnsToTransfer) {
+      const std::size_t last = std::min(first + numColumnsToTransfer, positions.size());
+      osdf::FrameUtils::callWithSupportedType(dtype, [&](auto typeDiscriminator) {
         using T = decltype(typeDiscriminator);
-        std::vector<T> values;
-        std::string unit = inOsdf->getColumnUnits(colName);
-        inOsdf->getColumn(colName, values);
-        std::vector<T> rankValues;
-        exchangeColumn(commAll, plan, values, rankValues);
+        std::vector<std::vector<T>> values(last - first);
+        for (std::size_t j = 0; j < values.size(); ++j) {
+          const std::string &colName       = exchangeNames[positions[first + j]];
+          moved[positions[first + j]].unit = inOsdf->getColumnUnits(colName);
+          inOsdf->getColumn(colName, values[j]);
+          if (!preserveInputs) {
+            inOsdf->removeColumn(colName);
+          }
+        }
+        std::vector<std::vector<T>> batchValues;
+        exchangeColumns(commAll, plan, values, batchValues);
         values = {};
-        tempRankOsdf->appendNewColumn(colName, rankValues, unit);
-        if (!preserveInputs) {
-          inOsdf->removeColumn(colName);
+        for (std::size_t j = 0; j < batchValues.size(); ++j) {
+          moved[positions[first + j]].values = std::move(batchValues[j]);
         }
       });
+      // Keep every rank in step after each batch, i.e. prevent sending tasks from
+      // running ahead of receiving tasks and flooding low level resource.
+      // Alltoallv does not guarantee this as it typically uses non-blocking transfers.
+      commAll.barrier();
+    }
+  }
+
+  for (std::size_t i = 0; i < exchangeNames.size(); ++i) {
+    std::visit([&](auto & columnValues) {
+                 tempRankOsdf->appendNewColumn(exchangeNames[i], columnValues, moved[i].unit);
+                 columnValues = {};
+               },
+               moved[i].values);
   }
 
   outDist = tempDistOut;
@@ -269,9 +339,10 @@ void distributeObs(const DistributionParametersBase & distParams,
                    const std::vector<std::string> & obsGroupVarList,
                    std::shared_ptr<Distribution> & inOutDist,
                    std::unique_ptr<osdf::IFrame> & inOutOsdf,
-                   std::vector<std::size_t> & outRecNums) {
+                   std::vector<std::size_t> & outRecNums,
+                   const std::size_t maxBatchSize) {
   distributeObs(distParams, commAll, obsGroupVarList, inOutDist, inOutOsdf,
-                inOutDist, inOutOsdf, outRecNums, false);
+                inOutDist, inOutOsdf, outRecNums, maxBatchSize, false);
 }
 
 void distributeObs(const DistributionParametersBase & distParams,
@@ -281,7 +352,8 @@ void distributeObs(const DistributionParametersBase & distParams,
                    std::unique_ptr<osdf::IFrame> & inOsdf,
                    std::shared_ptr<Distribution> & outDist,
                    std::unique_ptr<osdf::IFrame> & outOsdf,
-                   std::vector<std::size_t> & outRecNums) {
+                   std::vector<std::size_t> & outRecNums,
+                   const std::size_t maxBatchSize) {
   // Disallow this overload for the Identity distribution since it does not make sense and would
   // waste memory.
   ASSERT_MSG(distParams.name.value() != "Identity",
@@ -294,7 +366,7 @@ void distributeObs(const DistributionParametersBase & distParams,
     "be the same in this mode");
 
   distributeObs(distParams, commAll, obsGroupVarList, inDist, inOsdf,
-                outDist, outOsdf, outRecNums, true);
+                outDist, outOsdf, outRecNums, maxBatchSize, true);
 }
 
 }  // namespace reader

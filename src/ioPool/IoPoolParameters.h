@@ -14,8 +14,10 @@
  * \brief Parameter classes for ioda::IoPool and related classes.
  */
 
+#include <cstddef>
 #include <string>
 
+#include "oops/util/parameters/NumericConstraints.h"
 #include "oops/util/parameters/OptionalParameter.h"
 #include "oops/util/parameters/Parameter.h"
 #include "oops/util/parameters/Parameters.h"
@@ -28,6 +30,10 @@ namespace eckit {
 
 namespace ioda {
 namespace IoPool {
+
+/// Default maxBatchSize: 2^22 values.
+// This is equivalent to 16MB of floats or 32MB of int64, for example.
+inline constexpr std::size_t kDefaultMaxBatchSize = std::size_t{1} << 22;
 
 // DEPRECATED(reader pools): remove with the DEPRECATED_READER_POOLS build option
 class IoPoolPrepFileParameters : public oops::Parameters {
@@ -47,6 +53,15 @@ class IoPoolParameters : public oops::Parameters {
  public:
     /// maximum pool size in number of MPI processes
     oops::Parameter<int> maxPoolSize{"max pool size", 64, this};
+
+    /// Upper limit on the number of values (rows times columns) that one MPI process sends or
+    /// receives in a single exchange when obs are moved between MPI processes
+    /// via distributeObs.
+    /// Larger values mean fewer exchanges, and so less communication overhead, but larger
+    /// exchange buffers.
+    /// Too many exchanges can overwhelm the network when only a few processes receive the data.
+    oops::Parameter<std::size_t> maxBatchSize{
+      "max batch size", kDefaultMaxBatchSize, this, {oops::minConstraint<std::size_t>(1)}};
 
     /// maximum file size in megabytes
     oops::OptionalParameter<std::size_t> maxFileSize{"max file size", this};

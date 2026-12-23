@@ -8,6 +8,7 @@
 /// \file osdfDistributeUtils.hpp
 /// \brief Utilities for distributing data in IFrame (OSDF) containers across MPI tasks
 
+#include <algorithm>
 #include <cstddef>
 #include <cstdint>
 #include <string>
@@ -46,11 +47,22 @@ struct RowExchangePlan {
   std::vector<std::size_t> recvPerm;
   /// True when recvPerm[i] == i for all i, so the receive buffer is already in output order.
   bool recvPermIsIdentity = true;
-  /// Number of rows this rank holds, so the length every column passed to exchangeColumn must have.
+  /// Number of rows this rank holds,
+  /// equal to the length every column passed to exchangeColumns must have
   std::size_t numLocalRows = 0;
+  /// The largest number of rows any rank sends or receives. Unlike the members above, this is the
+  /// same on every rank, so it can be used to make rank-independent decisions (columnsPerBatch).
+  std::size_t maxExchangeRows = 0;
 
   std::size_t numSendRows() const { return sendRows.size(); }
   std::size_t numRecvRows() const { return recvPerm.size(); }
+
+  /// How many columns exchangeColumns can move at once without any rank sending or receiving
+  /// more than about maxElements values (and always at least one). The result is the same on
+  /// every rank, so all ranks split their columns into the same batches.
+  std::size_t columnsPerBatch(const std::size_t maxElements) const {
+    return std::max<std::size_t>(1, maxElements / std::max<std::size_t>(1, maxExchangeRows));
+  }
 };
 
 /// @brief Encode a (rank, local row) pair as one 64-bit source tag
@@ -91,18 +103,25 @@ inline constexpr bool isColumnType_v =
 template <typename T>
 using EnableIfColumnType = std::enable_if_t<isColumnType_v<T>, bool>;
 
-/// @brief Move one column's values to the ranks that selected them, using a RowExchangePlan
-/// @detail This is a collective call on comm, with the same plan on every rank. The values for
-/// this rank's local rows are packed in the plan's send order, exchanged with one alltoallv and,
-/// if the plan needs it, put into this rank's output order. Strings are exchanged as their
-/// lengths followed by their characters. T must be one of the OSDF column value types.
+/// @brief Move columns of the same type to the ranks that selected their rows, using a
+/// RowExchangePlan
+/// @detail This is a collective call on comm, with the same plan on every rank, and every rank
+/// must pass the same number of columns. The values for this rank's local rows are packed in the
+/// plan's send order, exchanged with one alltoallv for all the columns and, if the plan needs it,
+/// put into this rank's output order. Batching columns this way reduces the risk of flooding the
+/// network with small MPI exchanges. Callers choose the batch size (the number of columns passed)
+/// with RowExchangePlan::columnsPerBatch so that it is the same on every rank.
+/// String columns are exchanged one at a time (a batch size of 1), as their lengths followed by
+/// their characters, since their message sizes depend on the characters they hold.
+/// T must be one of the OSDF column value types.
 /// @param[in]  comm   Communicator the plan was built on
 /// @param[in]  plan   Plan from buildRowExchangePlan
-/// @param[in]  local  Column values for the rows this rank holds (plan.numLocalRows of them)
-/// @param[out] out    Column values for the rows this rank selected, in its output order
+/// @param[in]  local  Columns for the rows this rank holds (each plan.numLocalRows long)
+/// @param[out] out    The matching columns for the rows this rank selected, in its output order
 template <typename T, EnableIfColumnType<T> = true>
-void exchangeColumn(const eckit::mpi::Comm & comm, const RowExchangePlan & plan,
-                    const std::vector<T> & local, std::vector<T> & out);
+void exchangeColumns(const eckit::mpi::Comm & comm, const RowExchangePlan & plan,
+                     const std::vector<std::vector<T>> & local,
+                     std::vector<std::vector<T>> & out);
 
 /// @brief build a list of keys based on the obs grouping variables
 /// @note This function is an OSDF adaptation of a similar function in ReaderPoolUtils.h

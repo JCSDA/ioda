@@ -41,12 +41,16 @@ namespace reader {
 ///               obs with distIn distribution on input, and distributed obs reflecting
 ///               distOut on output
 /// \param[out] outRecNums global record number of each location in inOutOsdf on output
+/// \param[in] maxBatchSize limit on the number of values a rank sends or receives per exchange
+///               when moving columns (see IoPoolParameters::maxBatchSize).
+///               Must be the same on all ranks.
 void distributeObs(const DistributionParametersBase & distParams,
                    const eckit::mpi::Comm & commAll,
                    const std::vector<std::string> & obsGroupVarList,
                    std::shared_ptr<Distribution> & inOutDist,
                    std::unique_ptr<osdf::IFrame> & inOutOsdf,
-                   std::vector<std::size_t> & outRecNums);
+                   std::vector<std::size_t> & outRecNums,
+                   std::size_t maxBatchSize);
 
 /// \brief distribute obs across all of the MPI tasks
 /// \param[in] distributeParams obs distribution parameters, defining new desired distribution
@@ -59,6 +63,9 @@ void distributeObs(const DistributionParametersBase & distParams,
 /// \param[out] outDist contains the output distribution object, created using distributeParams.
 /// \param[out] outOsdf OSDF container object; contains distributed obs reflecting distout
 /// \param[out] outRecNums global record number of each location in outOsdf
+/// \param[in] maxBatchSize limit on the number of values a rank sends or receives per exchange
+///               when moving columns (see IoPoolParameters::maxBatchSize).
+///               Must be the same on all ranks.
 void distributeObs(const DistributionParametersBase & distParams,
                    const eckit::mpi::Comm & commAll,
                    const std::vector<std::string> & obsGroupVarList,
@@ -66,7 +73,8 @@ void distributeObs(const DistributionParametersBase & distParams,
                    std::unique_ptr<osdf::IFrame> & inOsdf,
                    std::shared_ptr<Distribution> & outDist,
                    std::unique_ptr<osdf::IFrame> & outOsdf,
-                   std::vector<std::size_t> & outRecNums);
+                   std::vector<std::size_t> & outRecNums,
+                   std::size_t maxBatchSize);
 
 }  // namespace reader
 }  // namespace ioda
